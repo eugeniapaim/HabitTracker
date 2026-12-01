@@ -4,8 +4,8 @@ export const WrapperPesquisa = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 280px;
-  height: 44px;
+  width: 240px;
+  height: 30px;
   padding: 0 16px;
   border-radius: 22px;
   background: #ffffff;
@@ -28,7 +28,7 @@ export const InputPesquisa = styled.input`
   outline: none;
   background: transparent;
   color: #5f6661;
-  font-size: 13px;
+  font-size: 9px;
 
   &::placeholder {
     color: #5f6661;

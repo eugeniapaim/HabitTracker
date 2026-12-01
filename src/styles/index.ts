@@ -8,13 +8,25 @@ export const GlobalStyle = createGlobalStyle`
     font-family: 'Manrope', sans-serif;
     font-weight: 600;
   }
+  html, body, #root { min-height: 100%; }
+  body { background: #dfe3df; }
 `
 export const Container = styled.div`
   background: #f1f3f1;
   display: grid;
-  grid-template-columns: 0.6fr 8fr;
+  grid-template-columns: 64px minmax(0, 1fr);
   grid-template-rows: auto;
-  max-width: 100%;
+  width: min(100%, 1180px);
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 40px;
+  padding: 10px 18px 10px 10px;
+  gap: 14px;
+  border-radius: 24px;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 48px minmax(0, 1fr);
+    padding: 8px;
+    gap: 8px;
+    border-radius: 0;
+  }
 `

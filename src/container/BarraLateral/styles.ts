@@ -2,7 +2,7 @@ import styled from 'styled-components'
 
 export const BarraLateral = styled.aside`
   width: 64px;
-  height: 100vh;
+  height: calc(100vh - 20px);
   padding: 10px 0;
   display: flex;
   flex-direction: column;
@@ -43,16 +43,53 @@ export const ListaIcones = styled.ul`
   list-style: none;
 `
 
-export const ItemIcone = styled.li`
+export const ItemIcone = styled.button<{ $active?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+
+  ${({ $active }) => $active && `background: #ffffff;`}
+  &:hover {
+    transform: scale(1.06);
+  }
+  &:focus-visible {
+    outline: 2px solid #9b8cf2;
+    outline-offset: 2px;
+  }
+`
+
+export const LogoButton = styled.button`
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0 auto 12px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+  transition: transform 0.15s ease;
+  &:hover {
+    transform: scale(1.06);
+  }
+  &:focus-visible {
+    outline: 2px solid #9b8cf2;
+    outline-offset: 2px;
+  }
 `
 
 export const Logo = styled.svg`
-  width: 64px;
-  height: 64px;
+  width: 44px;
+  height: 44px;
   margin-bottom: 12px;
   flex-shrink: 0;
 `
