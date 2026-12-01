@@ -1,7 +1,7 @@
 import styled from 'styled-components'
 
 export const BarraLateral = styled.aside`
-  width: 64px;
+  width: 100%;
   height: calc(100vh - 20px);
   padding: 10px 0;
   display: flex;
@@ -68,8 +68,8 @@ export const ItemIcone = styled.button<{ $active?: boolean }>`
 `
 
 export const LogoButton = styled.button`
-  width: 44px;
-  height: 44px;
+  width: 100%;
+  height: 64px;
   padding: 0;
   margin: 0 auto 12px;
   border: 0;
@@ -88,8 +88,8 @@ export const LogoButton = styled.button`
 `
 
 export const Logo = styled.svg`
-  width: 44px;
-  height: 44px;
-  margin-bottom: 12px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 24px;
   flex-shrink: 0;
 `

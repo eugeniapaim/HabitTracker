@@ -8,13 +8,14 @@ const BarraLateral = () => {
   return (
     <S.BarraLateral>
       <S.LogoButton type="button" aria-label="Página inicial">
-        <S.Logo viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="32" fill="#111111" />
+        <S.Logo viewBox="0 0 44 44" aria-hidden="true">
+          <rect width="44" height="44" rx="22" fill="#111111" />
           <path
-            d="M26.3125 37.6875L30.375 26.3125M31.1875 37.6875L35.25 26.3125M36.0625 37.6875L40.125 26.3125"
+            d="M0.975266 12.3503L5.03777 0.975266M5.85027 12.3503L9.91277 0.975266M10.7253 12.3503L14.7878 0.975266"
             stroke="white"
             strokeWidth="1.95"
             strokeLinecap="round"
+            transform="translate(14.1 15.8)"
           />
         </S.Logo>
       </S.LogoButton>
