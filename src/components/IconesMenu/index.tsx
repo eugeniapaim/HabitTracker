@@ -48,7 +48,7 @@ export const Tarefa = () => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect width="44" height="44" rx="22" fill="#111111" />
+      <rect width="44" height="44" rx="22" fill="transparent" />
       <path
         d="M29.3333 22C29.3333 26.0501 26.0501 29.3333 22 29.3333C17.9499 29.3333 14.6667 26.0501 14.6667 22C14.6667 17.9499 17.9499 14.6667 22 14.6667C26.0501 14.6667 29.3333 17.9499 29.3333 22Z"
         strokeWidth="1.65"

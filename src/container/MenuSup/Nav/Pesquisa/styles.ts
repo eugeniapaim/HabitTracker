@@ -5,7 +5,7 @@ export const WrapperPesquisa = styled.div`
   align-items: center;
   gap: 10px;
   width: 240px;
-  height: 30px;
+  height: 48px;
   padding: 0 16px;
   border-radius: 22px;
   background: #ffffff;

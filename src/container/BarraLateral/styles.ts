@@ -25,12 +25,24 @@ export const MenuSuperior = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  /* O grid ocupa menos área visual que os demais ícones. */
+  ul > button:first-child svg {
+    width: 32px;
+    height: 32px;
+  }
 `
 
 export const MenuInferior = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  /* Os ícones de configurações e saída também precisam ser mais discretos. */
+  ul > button svg {
+    width: 32px;
+    height: 32px;
+  }
 `
 
 export const ListaIcones = styled.ul`
@@ -57,9 +69,16 @@ export const ItemIcone = styled.button<{ $active?: boolean }>`
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.15s ease;
 
-  ${({ $active }) => $active && `background: #ffffff;`}
+  svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  ${({ $active }) => $active && `background: #929292;`}
   &:hover {
     transform: scale(1.06);
+    background: #929292;
   }
   &:focus-visible {
     outline: 2px solid #9b8cf2;

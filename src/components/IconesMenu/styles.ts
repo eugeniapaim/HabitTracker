@@ -1,7 +1,9 @@
 import styled from 'styled-components'
 
-export const IconGrid = styled.svg`
-  width: 44px;
-  height: 44px;
-  margin: 14px 0;
+export const Icone = styled.li<{ $active?: boolean }>`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  width: 64px;
 `
