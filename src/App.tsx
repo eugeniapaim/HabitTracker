@@ -2,7 +2,7 @@
 import BarraLateral from './container/BarraLateral'
 import { Container, GlobalStyle } from './styles'
 import { NavBar } from './container/MenuSup'
-import Dashboard from './components/Dashboard'
+import Dashboard from './pages/Dashboard'
 
 function App() {
   return (

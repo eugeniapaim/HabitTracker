@@ -3,9 +3,15 @@ import styled from 'styled-components'
 export const Dashboard = styled.section`
   color: #111;
   min-width: 0;
+
+  span,
+  p {
+    font-size: 12px !important;
+  }
 `
 export const Greeting = styled.header`
   margin: 0 0 14px;
+  padding-top: 16px;
   h1 {
     font-size: 25px;
     letter-spacing: -1px;
@@ -13,7 +19,7 @@ export const Greeting = styled.header`
   }
   p {
     color: #747b76;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
     margin-top: 3px;
   }
@@ -58,7 +64,7 @@ export const CardHeading = styled.div`
   justify-content: space-between;
   align-items: flex-start;
   h2 {
-    font-size: 12px;
+    font-size: 17px;
     font-weight: 700;
   }
   span {

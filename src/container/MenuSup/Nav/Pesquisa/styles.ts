@@ -28,7 +28,7 @@ export const InputPesquisa = styled.input`
   outline: none;
   background: transparent;
   color: #5f6661;
-  font-size: 9px;
+  font-size: 12px;
 
   &::placeholder {
     color: #5f6661;
