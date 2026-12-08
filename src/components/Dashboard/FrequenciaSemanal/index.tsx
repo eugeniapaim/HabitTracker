@@ -15,8 +15,8 @@ const FrequenciaSemanal = () => (
     <S.Chart>
       {frequency.map((height, index) => (
         <S.BarWrapper key={index}>
-          <S.Bar $height={height} $active={index === 4} />
           {index === 4 && <b>50%</b>}
+          <S.Bar $height={height} $active={index === 4} />
           <span>{weekdays[index]}</span>
         </S.BarWrapper>
       ))}

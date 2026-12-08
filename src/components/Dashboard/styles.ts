@@ -324,16 +324,16 @@ export const Bar = styled.div<{ $height: number; $active: boolean }>`
 export const HabitList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 9px;
+  gap: 8px;
+  margin-top: 12px;
 `
 export const Habit = styled.div`
-  height: 29px;
-  border-radius: 15px;
+  height: auto;
+  border-radius: 16em;
   background: #f1f4f1;
   display: flex;
   align-items: center;
-  padding: 0 8px;
+  padding: 8px 12px 8px 8px;
   gap: 7px;
 `
 export const Check = styled.span<{ $done: boolean }>`
@@ -359,7 +359,7 @@ export const HabitInfo = styled.div`
     text-overflow: ellipsis;
   }
   strong {
-    font-size: 8px;
+    font-size: 14px;
   }
   span {
     font-size: 6px;
