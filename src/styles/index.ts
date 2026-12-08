@@ -14,17 +14,16 @@ export const GlobalStyle = createGlobalStyle`
 export const Container = styled.div`
   background: #f1f3f1;
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: clamp(48px, 5vw, 64px) minmax(0, 1fr);
   grid-template-rows: auto;
   width: min(100%, 1180px);
   min-height: 100vh;
   margin: 0 auto;
   padding: 10px 18px 10px 10px;
-  gap: 24px;
+  gap: clamp(16px, 1.875vw, 24px);
   border-radius: 24px;
 
   @media (max-width: 720px) {
-    grid-template-columns: 48px minmax(0, 1fr);
     padding: 8px;
     gap: 16px;
     border-radius: 0;
