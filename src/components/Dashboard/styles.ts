@@ -344,17 +344,37 @@ export const Habit = styled.div`
   padding: 8px 12px 8px 8px;
   gap: 7px;
 `
-export const Check = styled.span<{ $done: boolean }>`
+export const Check = styled.input.attrs({ type: 'checkbox' })`
+  appearance: none;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   display: grid;
-  place-items: center;
   border: 1px solid #111;
-  background: ${({ $done }) => ($done ? '#111' : '#fff')};
+  background: #fff;
   color: #fff;
-  font-size: 11px;
+  cursor: pointer;
   flex-shrink: 0;
+  place-content: center;
+
+  &::after {
+    content: '✓';
+    font-size: 12px;
+    transform: scale(0);
+  }
+
+  &:checked {
+    background: #111;
+  }
+
+  &:checked::after {
+    transform: scale(1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+  }
 `
 export const HabitInfo = styled.div`
   min-width: 0;
