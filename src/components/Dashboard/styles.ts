@@ -45,7 +45,7 @@ const Card = styled.article`
 `
 export const StreakCard = styled(Card)`
   background: #dce9de;
-  height: 260px;
+  height: 300px;
   display: flex;
   flex-direction: column;
 `
@@ -134,7 +134,11 @@ export const Record = styled.div`
 `
 export const Bubbles = styled.div`
   position: absolute;
-  inset: 0 2% 0 25%;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: min(100%, 220px);
+  transform: translateX(-50%);
 `
 export const Bubble = styled.div`
   position: absolute;
@@ -142,32 +146,36 @@ export const Bubble = styled.div`
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  font-size: 9px;
+  font-size: clamp(9px, 2.7vw, 12px);
   font-weight: 700;
-  box-shadow: 0 0 15px currentColor;
+  color: #111;
+  white-space: nowrap;
+  z-index: 1;
   &.yellow {
     background: #d9ed61;
-    color: #45551d;
-    width: 69px;
-    height: 69px;
-    left: 12%;
-    top: 42px;
+    width: min(70px, 34%);
+    aspect-ratio: 1;
+    left: 0;
+    top: 25%;
+    box-shadow: 0 0 15px #d9ed61;
   }
   &.purple {
     background: #9582f5;
-    color: #211a6a;
-    width: 99px;
-    height: 99px;
-    right: 17%;
-    top: 4px;
+    width: min(130px, 59%);
+    aspect-ratio: 1;
+    left: 27%;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 0 15px #9582f5;
   }
   &.cyan {
     background: #65d6e1;
-    color: #17656a;
-    width: 57px;
-    height: 57px;
-    right: 26%;
+    width: min(58px, 27%);
+    aspect-ratio: 1;
+    left: 67%;
     bottom: 0;
+    z-index: 3;
+    box-shadow: 0 0 15px #65d6e1;
   }
 `
 export const DarkButton = styled.button`
