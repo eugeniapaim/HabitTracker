@@ -1,11 +1,11 @@
 import * as S from './styles'
 
 const activities = [
-  ['Correr 2 km', 'Seg, Qua, Sex Â· 3x por semana', '12 dias', 'green'],
-  ['Estudar italiano', 'Todos os dias Â· 7x por semana', '28 dias', 'dark'],
-  ['Ler 20 pÃ¡ginas', 'Seg a Sex Â· 5x por semana', '3 dias', 'light'],
-  ['Comer legumes', 'Todos os dias Â· 7x por semana', '9 dias', 'dark'],
-  ['Ir Ã  academia', 'Ter, Qui, SÃ¡b Â· 3x por semana', '5 dias', 'light']
+  ['Correr 2 km', 'Seg, Qua, Sex · 3x por semana', '12 dias', 'green'],
+  ['Estudar italiano', 'Todos os dias · 7x por semana', '28 dias', 'dark'],
+  ['Ler 20 páginas', 'Seg a Sex · 5x por semana', '3 dias', 'light'],
+  ['Comer legumes', 'Todos os dias · 7x por semana', '9 dias', 'dark'],
+  ['Ir à academia', 'Ter, Qui, Sáb · 3x por semana', '5 dias', 'light']
 ]
 
 const TodosHabitos = () => (
@@ -21,7 +21,7 @@ const TodosHabitos = () => (
       {activities.map(([name, schedule, streak, tone], index) => (
         <S.Habit key={name}>
           <S.Check $done={tone === 'dark'}>
-            {tone === 'dark' ? 'âœ“' : ''}
+            {tone === 'dark' ? '✔️' : ''}
           </S.Check>
           <S.HabitInfo>
             <strong>{name}</strong>
@@ -36,7 +36,7 @@ const TodosHabitos = () => (
             ))}
           </S.MiniWeek>
           <S.Streak>
-            {index === 0 ? 'â†—' : 'â™¨'} {streak}
+            {index === 0 ? '1' : '🔥'} {streak}
           </S.Streak>
         </S.Habit>
       ))}

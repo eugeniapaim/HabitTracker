@@ -34,6 +34,7 @@ export const BottomCards = styled.div`
   grid-template-columns: 0.85fr 0.85fr 1.3fr;
   gap: 12px;
   margin-top: 12px;
+  align-items: start;
 `
 const Card = styled.article`
   background: #fff;
@@ -44,20 +45,24 @@ const Card = styled.article`
 `
 export const StreakCard = styled(Card)`
   background: #dce9de;
-  height: 196px;
-  position: relative;
+  height: 260px;
+  display: flex;
+  flex-direction: column;
 `
 export const CalendarCard = styled(Card)`
-  height: 196px;
+  height: 260px;
 `
 export const CompletionCard = styled(Card)`
-  height: 220px;
+  height: auto;
+  min-height: 220px;
 `
 export const FrequencyCard = styled(Card)`
-  height: 220px;
+  height: auto;
+  min-height: 220px;
 `
 export const HabitsCard = styled(Card)`
-  height: 220px;
+  height: auto;
+  min-height: 220px;
 `
 export const CardHeading = styled.div`
   display: flex;
@@ -123,8 +128,8 @@ export const Record = styled.div`
   background: #fff;
   border-radius: 10px;
   padding: 4px 7px;
-  font-size: 7px;
-  margin-top: 4px;
+  font-size: 11px;
+  margin-top: 0;
   white-space: nowrap;
 `
 export const Bubbles = styled.div`
@@ -166,15 +171,13 @@ export const Bubble = styled.div`
   }
 `
 export const DarkButton = styled.button`
-  position: absolute;
-  bottom: 12px;
-  left: 14px;
   border: 0;
   background: #101111;
   color: #fff;
-  padding: 7px 11px;
-  border-radius: 12px;
-  font-size: 8px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 20px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 `
@@ -283,7 +286,7 @@ export const Metrics = styled.div`
   }
   b {
     color: #111;
-    font-size: 8px;
+    font-size: 12px;
   }
 `
 export const Chart = styled.div`
