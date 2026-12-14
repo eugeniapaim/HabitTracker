@@ -1,14 +1,20 @@
 import { useAppSelector } from '../../../store/hooks'
+import { CompletionDate } from '../../../models/HabitCompletion'
 import { getWeeklyCompletionCounts } from '../../../store/dashboardMetrics'
-import { getLocalDateKey } from '../../../store/streaks'
+import { getLocalDateKey, parseDateKey } from '../../../store/streaks'
 import * as S from './styles'
 
 const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 
-const FrequenciaSemanal = () => {
+interface FrequenciaSemanalProps {
+  selectedDate?: CompletionDate | null
+}
+
+const FrequenciaSemanal = ({ selectedDate }: FrequenciaSemanalProps) => {
   const completions = useAppSelector((state) => state.completions)
   const todayKey = getLocalDateKey()
-  const frequency = getWeeklyCompletionCounts(completions, new Date())
+  const referenceDate = selectedDate ? parseDateKey(selectedDate) : new Date()
+  const frequency = getWeeklyCompletionCounts(completions, referenceDate)
   const maxCount = Math.max(...frequency.map(({ count }) => count), 1)
 
   return (

@@ -22,7 +22,7 @@ const Dashboard = () => {
           <SequenciaHabitos />
           <S.MetricsCards>
             <Conclusao />
-            <FrequenciaSemanal />
+            <FrequenciaSemanal selectedDate={selectedDate} />
           </S.MetricsCards>
         </S.LeftCards>
         <S.SideCards>

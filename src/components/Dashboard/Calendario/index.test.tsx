@@ -7,6 +7,7 @@ import { createAppStore } from '../../../store'
 import { PersistedState, writePersistedState } from '../../../store/persistence'
 import { CompletionDate } from '../../../models/HabitCompletion'
 import { Habit } from '../../../models/Habit'
+import { getWeekStart } from '../../../store/dashboardMetrics'
 import { addDays, getLocalDateKey } from '../../../store/streaks'
 import Conclusao from '../Conclusao'
 import FrequenciaSemanal from '../FrequenciaSemanal'
@@ -23,9 +24,11 @@ const savedState = (
 })
 
 const CalendarSelectionHarness = ({
-  includeHabits = false
+  includeHabits = false,
+  includeFrequency = false
 }: {
   includeHabits?: boolean
+  includeFrequency?: boolean
 }) => {
   const [selectedDate, setSelectedDate] = useState<CompletionDate | null>(() =>
     getLocalDateKey()
@@ -35,6 +38,7 @@ const CalendarSelectionHarness = ({
     <>
       <Calendario selectedDate={selectedDate} onSelectDate={setSelectedDate} />
       {includeHabits && <TodosHabitos selectedDate={selectedDate} />}
+      {includeFrequency && <FrequenciaSemanal selectedDate={selectedDate} />}
     </>
   )
 }
@@ -174,6 +178,99 @@ describe('activity calendar', () => {
     expect(appStore.getState().completions).toHaveLength(0)
   })
 
+  it('updates frequency for all days in the week selected in the calendar', () => {
+    const dailyHabit: Habit = {
+      ...demoHabits[0],
+      id: 'daily-frequency-habit',
+      name: 'Hábito diário',
+      daysOfWeek: [
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday'
+      ]
+    }
+    writePersistedState({
+      ...savedState([]),
+      habits: [dailyHabit]
+    })
+    const appStore = createAppStore(window.localStorage)
+    render(
+      <Provider store={appStore}>
+        <CalendarSelectionHarness includeHabits includeFrequency />
+      </Provider>
+    )
+    let displayedMonth = new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      1
+    )
+    const previousWeekStart = addDays(getWeekStart(new Date()), -7)
+
+    for (let index = 0; index < 7; index += 1) {
+      const date = addDays(previousWeekStart, index)
+      const targetMonthIndex = date.getFullYear() * 12 + date.getMonth()
+      let displayedMonthIndex =
+        displayedMonth.getFullYear() * 12 + displayedMonth.getMonth()
+
+      while (displayedMonthIndex !== targetMonthIndex) {
+        const monthDirection = targetMonthIndex < displayedMonthIndex ? -1 : 1
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: monthDirection < 0 ? 'Mês anterior' : 'Próximo mês'
+          })
+        )
+        displayedMonth = new Date(
+          displayedMonth.getFullYear(),
+          displayedMonth.getMonth() + monthDirection,
+          1
+        )
+        displayedMonthIndex =
+          displayedMonth.getFullYear() * 12 + displayedMonth.getMonth()
+      }
+
+      const fullDateLabel = date.toLocaleDateString('pt-BR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      })
+      const chartDateLabel = date.toLocaleDateString('pt-BR', {
+        day: 'numeric',
+        month: 'long'
+      })
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: `${fullDateLabel}, 0 conclusões`
+        })
+      )
+
+      const frequencyDay = () =>
+        screen.getByRole('group', {
+          name: `${chartDateLabel}: 1 conclusões`
+        })
+      const habitCheckbox = screen.getByRole('checkbox', {
+        name: `Marcar Hábito diário como concluído em ${fullDateLabel}`
+      })
+
+      expect(
+        screen.getByRole('group', {
+          name: `${chartDateLabel}: 0 conclusões`
+        })
+      ).toBeInTheDocument()
+      fireEvent.click(habitCheckbox)
+      expect(frequencyDay()).toBeInTheDocument()
+      fireEvent.click(habitCheckbox)
+      expect(
+        screen.getByRole('group', {
+          name: `${chartDateLabel}: 0 conclusões`
+        })
+      ).toBeInTheDocument()
+    }
+  })
+
   it('updates today when a habit is marked and unmarked', () => {
     const weekdayNames = [
       'sunday',
@@ -197,9 +294,8 @@ describe('activity calendar', () => {
     const appStore = createAppStore(window.localStorage)
     render(
       <Provider store={appStore}>
-        <CalendarSelectionHarness includeHabits />
+        <CalendarSelectionHarness includeHabits includeFrequency />
         <Conclusao />
-        <FrequenciaSemanal />
       </Provider>
     )
 
