@@ -9,8 +9,8 @@ export const CompletionCard = styled(Card)`
 `
 
 export const ProgressRing = styled.div<{ $percentage: number }>`
-  width: 90px;
-  height: 90px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   margin: 25px auto 15px;
   background: conic-gradient(
@@ -22,7 +22,6 @@ export const ProgressRing = styled.div<{ $percentage: number }>`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transform: rotate(-25deg);
 
   &:after {
     content: '';
@@ -35,7 +34,6 @@ export const ProgressRing = styled.div<{ $percentage: number }>`
   & > * {
     position: relative;
     z-index: 1;
-    transform: rotate(25deg);
   }
 
   strong {
@@ -50,9 +48,10 @@ export const ProgressRing = styled.div<{ $percentage: number }>`
   }
 
   small {
-    font-size: 7px;
+    font-size: 12px;
     color: #7b817d;
     margin-top: 3px;
+    line-height: 1;
   }
 `
 
