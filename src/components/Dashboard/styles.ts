@@ -14,12 +14,27 @@ export const TopCards = styled.div`
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 12px;
+  align-items: stretch;
 `
 
-export const BottomCards = styled.div`
+export const LeftCards = styled.div`
   display: grid;
-  grid-template-columns: 0.85fr 0.85fr 1.3fr;
+  grid-template-rows: 300px auto;
   gap: 12px;
-  margin-top: 12px;
-  align-items: start;
+  min-width: 0;
+  align-self: start;
+`
+
+export const MetricsCards = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+`
+
+export const SideCards = styled.div`
+  display: grid;
+  grid-template-rows: repeat(2, minmax(260px, 1fr));
+  gap: 12px;
+  min-width: 0;
 `

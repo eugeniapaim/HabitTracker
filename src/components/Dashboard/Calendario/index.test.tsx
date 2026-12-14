@@ -1,0 +1,229 @@
+import '@testing-library/jest-dom'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { Provider } from 'react-redux'
+import { demoHabits } from '../../../store/demoData'
+import { createAppStore } from '../../../store'
+import { PersistedState, writePersistedState } from '../../../store/persistence'
+import { CompletionDate } from '../../../models/HabitCompletion'
+import { Habit } from '../../../models/Habit'
+import { addDays, getLocalDateKey } from '../../../store/streaks'
+import Conclusao from '../Conclusao'
+import FrequenciaSemanal from '../FrequenciaSemanal'
+import TodosHabitos from '../TodosHabitos'
+import Calendario from './index'
+
+const savedState = (
+  completions: PersistedState['completions']
+): PersistedState => ({
+  habits: demoHabits,
+  completions,
+  filters: {},
+  notifications: []
+})
+
+const CalendarSelectionHarness = ({
+  includeHabits = false
+}: {
+  includeHabits?: boolean
+}) => {
+  const [selectedDate, setSelectedDate] = useState<CompletionDate | null>(() =>
+    getLocalDateKey()
+  )
+
+  return (
+    <>
+      <Calendario selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+      {includeHabits && <TodosHabitos selectedDate={selectedDate} />}
+    </>
+  )
+}
+
+describe('activity calendar', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it('shows the current month and navigates to adjacent months', () => {
+    const appStore = createAppStore(window.localStorage)
+    render(
+      <Provider store={appStore}>
+        <CalendarSelectionHarness />
+      </Provider>
+    )
+    const now = new Date()
+    const currentMonth = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1
+    ).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+    const previousMonth = new Date(
+      now.getFullYear(),
+      now.getMonth() - 1,
+      1
+    ).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+
+    expect(screen.getByText(currentMonth)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
+    expect(screen.getByText(previousMonth)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
+    expect(screen.getByText(currentMonth)).toBeInTheDocument()
+  })
+
+  it('shows the habits recorded on a selected past day in the habits block', () => {
+    const pastDate = getLocalDateKey(addDays(new Date(), -1))
+    writePersistedState(
+      savedState([
+        {
+          id: 'past-completion',
+          habitId: 'demo-running',
+          date: pastDate as `${number}-${number}-${number}`
+        }
+      ])
+    )
+    const appStore = createAppStore(window.localStorage)
+    render(
+      <Provider store={appStore}>
+        <CalendarSelectionHarness includeHabits />
+      </Provider>
+    )
+
+    if (pastDate.slice(0, 7) !== getLocalDateKey().slice(0, 7)) {
+      fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
+    }
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${new Date(`${pastDate}T00:00:00`).toLocaleDateString('pt-BR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        })}, 1 conclusões`
+      })
+    )
+
+    expect(
+      screen.getByText(
+        `Conclusões em ${new Date(`${pastDate}T00:00:00`).toLocaleDateString(
+          'pt-BR',
+          { day: 'numeric', month: 'long' }
+        )}`
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('checkbox', {
+        name: `Marcar Correr 2 km como concluído em ${new Date(
+          `${pastDate}T00:00:00`
+        ).toLocaleDateString('pt-BR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        })}`
+      })
+    ).toBeChecked()
+  })
+
+  it('marks and unmarks a habit for the selected past date', () => {
+    const dailyHabit: Habit = {
+      ...demoHabits[0],
+      id: 'daily-habit',
+      name: 'Hábito diário',
+      daysOfWeek: [
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday'
+      ]
+    }
+    writePersistedState({
+      ...savedState([]),
+      habits: [dailyHabit]
+    })
+    const appStore = createAppStore(window.localStorage)
+    render(
+      <Provider store={appStore}>
+        <CalendarSelectionHarness includeHabits />
+      </Provider>
+    )
+    const pastDate = getLocalDateKey(addDays(new Date(), -1))
+    const dateLabel = new Date(`${pastDate}T00:00:00`).toLocaleDateString(
+      'pt-BR',
+      { day: 'numeric', month: 'long', year: 'numeric' }
+    )
+
+    if (pastDate.slice(0, 7) !== getLocalDateKey().slice(0, 7)) {
+      fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
+    }
+    fireEvent.click(
+      screen.getByRole('button', { name: `${dateLabel}, 0 conclusões` })
+    )
+
+    const historicalCheckbox = screen.getByRole('checkbox', {
+      name: `Marcar Hábito diário como concluído em ${dateLabel}`
+    })
+    expect(historicalCheckbox).not.toBeChecked()
+    fireEvent.click(historicalCheckbox)
+    expect(historicalCheckbox).toBeChecked()
+    expect(appStore.getState().completions).toHaveLength(1)
+    expect(appStore.getState().completions[0].date).toBe(pastDate)
+
+    fireEvent.click(historicalCheckbox)
+    expect(historicalCheckbox).not.toBeChecked()
+    expect(appStore.getState().completions).toHaveLength(0)
+  })
+
+  it('updates today when a habit is marked and unmarked', () => {
+    const weekdayNames = [
+      'sunday',
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday'
+    ] as const
+    const todayHabit = {
+      ...demoHabits[0],
+      id: 'today-habit',
+      name: 'Hábito de hoje',
+      daysOfWeek: [weekdayNames[new Date().getDay()]]
+    }
+    writePersistedState({
+      ...savedState([]),
+      habits: [todayHabit]
+    })
+    const appStore = createAppStore(window.localStorage)
+    render(
+      <Provider store={appStore}>
+        <CalendarSelectionHarness includeHabits />
+        <Conclusao />
+        <FrequenciaSemanal />
+      </Provider>
+    )
+
+    expect(screen.getByText('0%', { selector: 'strong' })).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Marcar Hábito de hoje como concluído hoje'
+      })
+    )
+    expect(screen.getByText('100%', { selector: 'strong' })).toBeInTheDocument()
+    const todayLabel = new Date(
+      `${getLocalDateKey()}T00:00:00`
+    ).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+    expect(
+      screen.getByRole('group', {
+        name: new RegExp(`${todayLabel}: 1 conclusões`)
+      })
+    ).toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Marcar Hábito de hoje como concluído hoje'
+      })
+    )
+    expect(screen.getByText('0%', { selector: 'strong' })).toBeInTheDocument()
+  })
+})

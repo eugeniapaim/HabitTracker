@@ -1,12 +1,37 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { HabitCompletion } from '../../models/HabitCompletion'
+import { deleteHabit } from './habitsSlice'
 
 const initialState: HabitCompletion[] = []
 
 const completionsSlice = createSlice({
   name: 'completions',
   initialState,
-  reducers: {}
+  reducers: {
+    toggleHabitCompletion: (
+      state,
+      action: PayloadAction<{ habitId: string; date: HabitCompletion['date'] }>
+    ) => {
+      const existing = state.find(
+        ({ habitId, date }) =>
+          habitId === action.payload.habitId && date === action.payload.date
+      )
+      if (existing) {
+        return state.filter(({ id }) => id !== existing.id)
+      }
+      state.push({
+        id: `${action.payload.habitId}-${action.payload.date}-${Date.now()}`,
+        habitId: action.payload.habitId,
+        date: action.payload.date
+      })
+    }
+  },
+  extraReducers: (builder) => {
+    builder.addCase(deleteHabit, (state, action) =>
+      state.filter(({ habitId }) => habitId !== action.payload)
+    )
+  }
 })
 
+export const { toggleHabitCompletion } = completionsSlice.actions
 export default completionsSlice.reducer

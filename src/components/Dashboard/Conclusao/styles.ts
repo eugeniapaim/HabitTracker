@@ -8,12 +8,15 @@ export const CompletionCard = styled(Card)`
   min-height: 220px;
 `
 
-export const ProgressRing = styled.div`
+export const ProgressRing = styled.div<{ $percentage: number }>`
   width: 90px;
   height: 90px;
   border-radius: 50%;
   margin: 25px auto 15px;
-  background: conic-gradient(#111 0 180deg, #e4e9e5 180deg 360deg);
+  background: conic-gradient(
+    #111 0 ${({ $percentage }) => `${$percentage}%`},
+    #e4e9e5 ${({ $percentage }) => `${$percentage}%`} 100%
+  );
   position: relative;
   display: flex;
   flex-direction: column;

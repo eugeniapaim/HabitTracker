@@ -31,11 +31,18 @@ export const BarWrapper = styled.div`
     color: #7b817d;
     margin-top: 7px;
   }
+
+  b {
+    font-size: 8px;
+    color: #7b817d;
+    margin-bottom: 3px;
+  }
 `
 
 export const Bar = styled.div<{ $height: number; $active: boolean }>`
   width: 100%;
-  height: ${({ $height }) => `${$height * 25 + 25}px`};
+  height: ${({ $height }) => `${$height}px`};
+  min-height: 4px;
   border-radius: 8px;
   background: ${({ $active }) => ($active ? '#171817' : '#cce460')};
   ${({ $height }) =>
