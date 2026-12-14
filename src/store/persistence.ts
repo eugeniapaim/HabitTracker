@@ -1,13 +1,14 @@
 import { Habit } from '../models/Habit'
 import { HabitCompletion } from '../models/HabitCompletion'
 import { Weekday } from '../models/Weekday'
+import { FiltersState, HabitFilter, HabitSort } from './slices/filtersSlice'
 
 export const STORAGE_KEY = 'habit-tracker:redux-state:v1'
 
 export interface PersistedState {
   habits: Habit[]
   completions: HabitCompletion[]
-  filters: Record<string, unknown>
+  filters: Partial<FiltersState>
   notifications: unknown[]
 }
 
@@ -56,6 +57,36 @@ const isHabitCompletion = (value: unknown): value is HabitCompletion => {
   )
 }
 
+const parseFilters = (
+  value: Record<string, unknown>
+): Partial<FiltersState> => {
+  const filters: Partial<FiltersState> = {}
+  const habitFilters: HabitFilter[] = [
+    'active',
+    'completed-today',
+    'pending-today',
+    'archived'
+  ]
+  const habitSorts: HabitSort[] = ['name', 'createdAt', 'streak']
+
+  if (typeof value.searchQuery === 'string') {
+    filters.searchQuery = value.searchQuery
+  }
+  if (
+    typeof value.habitFilter === 'string' &&
+    habitFilters.includes(value.habitFilter as HabitFilter)
+  ) {
+    filters.habitFilter = value.habitFilter as HabitFilter
+  }
+  if (
+    typeof value.habitSort === 'string' &&
+    habitSorts.includes(value.habitSort as HabitSort)
+  ) {
+    filters.habitSort = value.habitSort as HabitSort
+  }
+  return filters
+}
+
 const parsePersistedState = (value: unknown): PersistedState => {
   if (
     !isRecord(value) ||
@@ -74,7 +105,7 @@ const parsePersistedState = (value: unknown): PersistedState => {
   return {
     habits: value.habits,
     completions: value.completions,
-    filters: value.filters,
+    filters: parseFilters(value.filters),
     notifications: value.notifications
   }
 }

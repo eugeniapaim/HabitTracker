@@ -11,6 +11,11 @@ import {
   deleteHabit,
   reactivateHabit
 } from '../../../store/slices/habitsSlice'
+import {
+  setHabitFilter,
+  setHabitSort
+} from '../../../store/slices/filtersSlice'
+import { selectVisibleHabits } from '../../../store/habitSelectors'
 import { toggleHabitCompletion } from '../../../store/slices/completionsSlice'
 import {
   calculateBestStreak,
@@ -21,7 +26,6 @@ import {
 import { Habit } from '../../../models/Habit'
 import { CompletionDate } from '../../../models/HabitCompletion'
 import { Weekday } from '../../../models/Weekday'
-import { getHabitsScheduledForDate } from '../../../store/dashboardMetrics'
 import HabitForm from '../../HabitForm'
 import * as S from './styles'
 
@@ -52,6 +56,13 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
   const dispatch = useAppDispatch()
   const habits = useAppSelector((state) => state.habits)
   const completions = useAppSelector((state) => state.completions)
+  const habitFilter = useAppSelector(
+    (state) => state.filters.habitFilter ?? 'active'
+  )
+  const habitSort = useAppSelector(
+    (state) => state.filters.habitSort ?? 'createdAt'
+  )
+  const searchQuery = useAppSelector((state) => state.filters.searchQuery ?? '')
   const todayKey = getLocalDateKey()
   const viewedDate = selectedDate ?? todayKey
   const isHistoricalDate = viewedDate !== todayKey
@@ -59,34 +70,15 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
     'pt-BR',
     { day: 'numeric', month: 'long', year: 'numeric' }
   )
-  const [showArchived, setShowArchived] = useState(false)
   const [habitToEdit, setHabitToEdit] = useState<Habit | undefined>()
   const [habitToDelete, setHabitToDelete] = useState<Habit | undefined>()
   const [openHabitMenuId, setOpenHabitMenuId] = useState<string>()
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
   const [currentPage, setCurrentPage] = useState(1)
   const previousHabitIds = useRef(new Set(habits.map(({ id }) => id)))
-  const scheduledHabitIds = new Set(
-    isHistoricalDate
-      ? getHabitsScheduledForDate(habits, parseDateKey(viewedDate), true).map(
-          ({ id }) => id
-        )
-      : []
+  const visibleHabits = useAppSelector((state) =>
+    selectVisibleHabits(state, viewedDate, isHistoricalDate)
   )
-  const completedHabitIds = new Set(
-    completions
-      .filter(({ date }) => date === viewedDate)
-      .map(({ habitId }) => habitId)
-  )
-  const visibleHabits = isHistoricalDate
-    ? habits.filter(
-        ({ id, createdAt }) =>
-          createdAt.slice(0, 10) <= viewedDate &&
-          (scheduledHabitIds.has(id) || completedHabitIds.has(id))
-      )
-    : habits.filter(({ status }) =>
-        showArchived ? status === 'archived' : status === 'active'
-      )
   const totalPages = Math.ceil(visibleHabits.length / HABITS_PER_PAGE)
   const page = Math.min(currentPage, Math.max(totalPages, 1))
   const paginatedHabits = visibleHabits.slice(
@@ -96,7 +88,7 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [showArchived, viewedDate])
+  }, [habitFilter, habitSort, searchQuery, viewedDate])
 
   useEffect(() => {
     const addedHabit = habits.find(
@@ -158,34 +150,66 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
           <h2>
             {isHistoricalDate
               ? 'Todos os hábitos'
-              : showArchived
+              : habitFilter === 'archived'
               ? 'Hábitos arquivados'
               : 'Todos os hábitos'}
           </h2>
           <span>
             {isHistoricalDate
               ? `Hábitos de ${dateLabel}`
-              : showArchived
+              : habitFilter === 'archived'
               ? 'Hábitos guardados podem ser reativados'
               : 'Seus hábitos ativos'}
           </span>
         </div>
-        {!isHistoricalDate && (
-          <S.ArchiveToggle
-            type="button"
-            onClick={() => {
-              setShowArchived((showing) => !showing)
-              setCurrentPage(1)
-            }}
-          >
-            {showArchived ? 'Ver ativos' : 'Ver arquivados'}
-          </S.ArchiveToggle>
-        )}
       </S.CardHeading>
+      {!isHistoricalDate && (
+        <S.HabitControls>
+          <label>
+            <select
+              aria-label="Filtrar hábitos"
+              value={habitFilter}
+              onChange={(event) =>
+                dispatch(
+                  setHabitFilter(
+                    event.target.value as
+                      | 'active'
+                      | 'completed-today'
+                      | 'pending-today'
+                      | 'archived'
+                  )
+                )
+              }
+            >
+              <option value="active">Todos os ativos</option>
+              <option value="completed-today">Concluídos hoje</option>
+              <option value="pending-today">Pendentes hoje</option>
+              <option value="archived">Arquivados</option>
+            </select>
+          </label>
+          <label>
+            <select
+              aria-label="Ordenar hábitos"
+              value={habitSort}
+              onChange={(event) =>
+                dispatch(
+                  setHabitSort(
+                    event.target.value as 'name' | 'createdAt' | 'streak'
+                  )
+                )
+              }
+            >
+              <option value="createdAt">Data de criação</option>
+              <option value="name">Nome</option>
+              <option value="streak">Sequência atual</option>
+            </select>
+          </label>
+        </S.HabitControls>
+      )}
       <S.HabitList>
         {paginatedHabits.map((habit) => (
           <S.Habit key={habit.id}>
-            {showArchived && !isHistoricalDate ? null : (
+            {habitFilter === 'archived' && !isHistoricalDate ? null : (
               <S.CompletionCheckbox
                 type="checkbox"
                 $color={habit.color}
@@ -274,18 +298,18 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
                       <button
                         type="button"
                         aria-label={`${
-                          showArchived ? 'Reativar' : 'Arquivar'
+                          habit.status === 'archived' ? 'Reativar' : 'Arquivar'
                         } ${habit.name}`}
                         onClick={() => {
                           dispatch(
-                            showArchived
+                            habit.status === 'archived'
                               ? reactivateHabit(habit.id)
                               : archiveHabit(habit.id)
                           )
                           setOpenHabitMenuId(undefined)
                         }}
                       >
-                        {showArchived ? 'Reativar' : 'Arquivar'}
+                        {habit.status === 'archived' ? 'Reativar' : 'Arquivar'}
                       </button>
                       <S.DeleteMenuItem
                         type="button"
@@ -306,7 +330,9 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
         ))}
         {visibleHabits.length === 0 && (
           <S.EmptyState>
-            {isHistoricalDate
+            {searchQuery.trim()
+              ? 'Nenhum hábito encontrado para a pesquisa.'
+              : isHistoricalDate
               ? 'Nenhum hábito programado para esta data.'
               : 'Nenhum hábito nesta lista.'}
           </S.EmptyState>

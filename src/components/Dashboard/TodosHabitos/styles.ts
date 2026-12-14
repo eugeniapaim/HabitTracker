@@ -173,14 +173,26 @@ export const DeleteMenuItem = styled.button`
   }
 `
 
-export const ArchiveToggle = styled.button`
-  border: 0;
-  border-radius: 14px;
-  background: #f1f4f1;
-  padding: 7px 10px;
-  color: #333;
-  font-size: 10px;
-  cursor: pointer;
+export const HabitControls = styled.div`
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+
+  label {
+    min-width: 0;
+    flex: 1;
+  }
+
+  select {
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+    background: #f1f4f1;
+    padding: 8px 10px;
+    color: #333;
+    font-size: 10px;
+  }
 `
 
 export const EmptyState = styled.p`

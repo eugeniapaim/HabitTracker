@@ -20,7 +20,11 @@ const reducer = {
 const initialState: PersistedState = {
   habits: demoHabits,
   completions: [],
-  filters: {},
+  filters: {
+    searchQuery: '',
+    habitFilter: 'active',
+    habitSort: 'createdAt'
+  },
   notifications: []
 }
 

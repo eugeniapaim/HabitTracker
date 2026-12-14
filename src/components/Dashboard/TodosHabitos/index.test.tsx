@@ -6,12 +6,14 @@ import { createAppStore } from '../../../store'
 import { PersistedState, writePersistedState } from '../../../store/persistence'
 import { addHabit } from '../../../store/slices/habitsSlice'
 import NovoHabito from '../../BotoesMenuUser/NovoHabito'
+import Pesquisa from '../../../container/MenuSup/Nav/Pesquisa'
 import TodosHabitos from './index'
 
 const renderHabits = () => {
   const appStore = createAppStore(window.localStorage)
   render(
     <Provider store={appStore}>
+      <Pesquisa />
       <NovoHabito />
       <TodosHabitos />
     </Provider>
@@ -38,6 +40,12 @@ describe('habit CRUD interface', () => {
       target: { value: 'Meditar' }
     })
     fireEvent.click(screen.getByLabelText('Segunda'))
+    fireEvent.change(
+      screen.getByRole('textbox', { name: 'Pesquisar hábitos' }),
+      {
+        target: { value: 'meditar' }
+      }
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Salvar hábito' }))
 
     expect(screen.getByText('Meditar')).toBeInTheDocument()
@@ -118,7 +126,12 @@ describe('habit CRUD interface', () => {
       appStore.getState().habits.find(({ id }) => id === 'demo-running')
     ).toHaveProperty('status', 'archived')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver arquivados' }))
+    fireEvent.change(
+      screen.getByRole('combobox', { name: 'Filtrar hábitos' }),
+      {
+        target: { value: 'archived' }
+      }
+    )
     expect(screen.getByText('Corrida leve')).toBeInTheDocument()
     fireEvent.click(
       screen.getByRole('button', { name: 'Opções de Corrida leve' })
@@ -130,6 +143,22 @@ describe('habit CRUD interface', () => {
     expect(
       appStore.getState().habits.find(({ id }) => id === 'demo-running')
     ).toHaveProperty('status', 'active')
+  })
+
+  it('searches names as the user types and shows an empty search state', () => {
+    renderHabits()
+    const search = screen.getByRole('textbox', { name: 'Pesquisar hábitos' })
+
+    fireEvent.change(search, { target: { value: 'CORRER' } })
+
+    expect(screen.getByText('Correr 2 km')).toBeInTheDocument()
+    expect(screen.queryByText('Estudar italiano')).not.toBeInTheDocument()
+
+    fireEvent.change(search, { target: { value: 'hábito inexistente' } })
+
+    expect(
+      screen.getByText('Nenhum hábito encontrado para a pesquisa.')
+    ).toBeInTheDocument()
   })
 
   it('asks for confirmation before deleting and removes associated completions', () => {
@@ -152,6 +181,12 @@ describe('habit CRUD interface', () => {
     }
     writePersistedState(savedState)
     const appStore = renderHabits()
+    fireEvent.change(
+      screen.getByRole('textbox', { name: 'Pesquisar hábitos' }),
+      {
+        target: { value: 'Correr' }
+      }
+    )
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Opções de Correr 2 km' })
@@ -175,6 +210,9 @@ describe('habit CRUD interface', () => {
       screen.getByRole('button', { name: 'Confirmar exclusão de Correr 2 km' })
     )
     expect(screen.queryByText('Correr 2 km')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Nenhum hábito encontrado para a pesquisa.')
+    ).toBeInTheDocument()
     expect(appStore.getState().habits).toHaveLength(demoHabits.length - 1)
     expect(appStore.getState().completions).toEqual([savedState.completions[1]])
   })

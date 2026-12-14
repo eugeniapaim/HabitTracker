@@ -130,7 +130,7 @@ O Redux Toolkit mantém os dados em quatro partes:
 | --- | --- |
 | `habits` | Hábitos cadastrados, edição, arquivamento e exclusão |
 | `completions` | Conclusões associadas a um hábito e a uma data |
-| `filters` | Estado reservado para filtros da aplicação |
+| `filters` | Pesquisa, filtro selecionado e ordenação visual dos hábitos |
 | `notifications` | Estado reservado para notificações |
 
 Store tipada:
@@ -236,7 +236,7 @@ npm test
 - [x] Percentuais diário e semanal.
 - [x] Frequência semanal em gráfico.
 - [x] Paginação da lista de hábitos.
-- [ ] Pesquisa de hábitos.
+- [x] Pesquisa e filtros de hábitos.
 - [ ] Notificações no menu superior.
 - [ ] Responsividade completa em todos os tamanhos.
 - [ ] Integração com API ou banco de dados.

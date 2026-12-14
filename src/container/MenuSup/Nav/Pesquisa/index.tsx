@@ -1,6 +1,12 @@
+import { ChangeEvent } from 'react'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+import { setSearchQuery } from '../../../../store/slices/filtersSlice'
 import { WrapperPesquisa, IconeLupa, InputPesquisa } from './styles'
 
 const Pesquisa = () => {
+  const dispatch = useAppDispatch()
+  const searchQuery = useAppSelector((state) => state.filters.searchQuery ?? '')
+
   return (
     <WrapperPesquisa>
       <IconeLupa aria-hidden="true">
@@ -20,7 +26,15 @@ const Pesquisa = () => {
         </svg>
       </IconeLupa>
 
-      <InputPesquisa type="text" placeholder="Pesquisar..." />
+      <InputPesquisa
+        type="text"
+        aria-label="Pesquisar hábitos"
+        placeholder="Pesquisar..."
+        value={searchQuery}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          dispatch(setSearchQuery(event.target.value))
+        }
+      />
     </WrapperPesquisa>
   )
 }
