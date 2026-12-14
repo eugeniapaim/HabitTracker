@@ -16,6 +16,31 @@ export const HabitList = styled.div`
   margin-top: 12px;
 `
 
+export const Pagination = styled.nav`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: #7b817d;
+  font-size: 11px;
+
+  button {
+    border: 0;
+    border-radius: 14px;
+    background: #f1f4f1;
+    padding: 7px 10px;
+    color: #333;
+    font-size: 10px;
+    cursor: pointer;
+
+    &:disabled {
+      color: #a7aca8;
+      cursor: not-allowed;
+    }
+  }
+`
+
 export const Habit = styled.div`
   min-height: 48px;
   border-radius: 24px;

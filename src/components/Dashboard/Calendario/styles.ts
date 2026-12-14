@@ -106,7 +106,7 @@ export const SelectedDay = styled.div`
   strong {
     display: block;
     color: #272b28;
-    font-size: 10px;
+    font-size: 17px;
     margin-bottom: 4px;
   }
 

@@ -1,4 +1,9 @@
-import { MouseEvent as ReactMouseEvent, useEffect, useState } from 'react'
+import {
+  MouseEvent as ReactMouseEvent,
+  useEffect,
+  useRef,
+  useState
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import {
@@ -19,6 +24,8 @@ import { Weekday } from '../../../models/Weekday'
 import { getHabitsScheduledForDate } from '../../../store/dashboardMetrics'
 import HabitForm from '../../HabitForm'
 import * as S from './styles'
+
+const HABITS_PER_PAGE = 5
 
 const weekdayLabels: Record<Weekday, string> = {
   monday: 'Seg',
@@ -57,6 +64,8 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
   const [habitToDelete, setHabitToDelete] = useState<Habit | undefined>()
   const [openHabitMenuId, setOpenHabitMenuId] = useState<string>()
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 })
+  const [currentPage, setCurrentPage] = useState(1)
+  const previousHabitIds = useRef(new Set(habits.map(({ id }) => id)))
   const scheduledHabitIds = new Set(
     isHistoricalDate
       ? getHabitsScheduledForDate(habits, parseDateKey(viewedDate), true).map(
@@ -78,6 +87,32 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
     : habits.filter(({ status }) =>
         showArchived ? status === 'archived' : status === 'active'
       )
+  const totalPages = Math.ceil(visibleHabits.length / HABITS_PER_PAGE)
+  const page = Math.min(currentPage, Math.max(totalPages, 1))
+  const paginatedHabits = visibleHabits.slice(
+    (page - 1) * HABITS_PER_PAGE,
+    page * HABITS_PER_PAGE
+  )
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [showArchived, viewedDate])
+
+  useEffect(() => {
+    const addedHabit = habits.find(
+      ({ id }) => !previousHabitIds.current.has(id)
+    )
+    previousHabitIds.current = new Set(habits.map(({ id }) => id))
+
+    if (!addedHabit || isHistoricalDate) return
+
+    const addedHabitIndex = visibleHabits.findIndex(
+      ({ id }) => id === addedHabit.id
+    )
+    if (addedHabitIndex >= 0) {
+      setCurrentPage(Math.floor(addedHabitIndex / HABITS_PER_PAGE) + 1)
+    }
+  }, [habits, isHistoricalDate, visibleHabits])
 
   useEffect(() => {
     if (!openHabitMenuId) return
@@ -138,14 +173,17 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
         {!isHistoricalDate && (
           <S.ArchiveToggle
             type="button"
-            onClick={() => setShowArchived((showing) => !showing)}
+            onClick={() => {
+              setShowArchived((showing) => !showing)
+              setCurrentPage(1)
+            }}
           >
             {showArchived ? 'Ver ativos' : 'Ver arquivados'}
           </S.ArchiveToggle>
         )}
       </S.CardHeading>
       <S.HabitList>
-        {visibleHabits.map((habit) => (
+        {paginatedHabits.map((habit) => (
           <S.Habit key={habit.id}>
             {showArchived && !isHistoricalDate ? null : (
               <S.CompletionCheckbox
@@ -274,6 +312,29 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
           </S.EmptyState>
         )}
       </S.HabitList>
+      {totalPages > 1 && (
+        <S.Pagination aria-label="Paginação dos hábitos">
+          <button
+            type="button"
+            aria-label="Página anterior"
+            disabled={page === 1}
+            onClick={() => setCurrentPage(page - 1)}
+          >
+            Anterior
+          </button>
+          <span aria-live="polite">
+            Página {page} de {totalPages}
+          </span>
+          <button
+            type="button"
+            aria-label="Próxima página"
+            disabled={page === totalPages}
+            onClick={() => setCurrentPage(page + 1)}
+          >
+            Próxima
+          </button>
+        </S.Pagination>
+      )}
       {habitToEdit && (
         <HabitForm
           habit={habitToEdit}

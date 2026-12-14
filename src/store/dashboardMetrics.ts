@@ -1,7 +1,7 @@
 import { Habit } from '../models/Habit'
 import { CompletionDate, HabitCompletion } from '../models/HabitCompletion'
 import { Weekday } from '../models/Weekday'
-import { addDays, getLocalDateKey, parseDateKey } from './streaks'
+import { addDays, getLocalDateKey } from './streaks'
 
 const weekdayNames: Weekday[] = [
   'sunday',
@@ -78,20 +78,34 @@ const getWeekStats = (
   let completed = 0
 
   for (let date = start; date <= end; date = addDays(date, 1)) {
-    const dateKey = getLocalDateKey(date)
-    const scheduledHabits = getHabitsScheduledForDate(habits, date)
-    const completedHabitIds = new Set(
-      completions
-        .filter(({ date: completionDate }) => completionDate === dateKey)
-        .map(({ habitId }) => habitId)
-    )
-    opportunities += scheduledHabits.length
-    completed += scheduledHabits.filter(({ id }) =>
-      completedHabitIds.has(id)
-    ).length
+    const dailyStats = getDailyCompletionStats(habits, completions, date)
+    opportunities += dailyStats.opportunities
+    completed += dailyStats.completed
   }
 
   return makeStats(completed, opportunities)
+}
+
+const getAverageDailyPercentage = (
+  habits: Habit[],
+  completions: HabitCompletion[],
+  start: Date,
+  end: Date
+) => {
+  let totalPercentage = 0
+  let daysWithOpportunities = 0
+
+  for (let date = start; date <= end; date = addDays(date, 1)) {
+    const stats = getDailyCompletionStats(habits, completions, date)
+    if (stats.opportunities > 0) {
+      totalPercentage += stats.percentage
+      daysWithOpportunities += 1
+    }
+  }
+
+  return daysWithOpportunities === 0
+    ? 0
+    : Math.round(totalPercentage / daysWithOpportunities)
 }
 
 export const getWeekStart = (date: Date) =>
@@ -115,41 +129,11 @@ export const getWeeklyStats = (
   const previousEnd = addDays(currentStart, -1)
   const current = getWeekStats(habits, completions, currentStart, today)
   const previous = getWeekStats(habits, completions, previousStart, previousEnd)
-  const activeHabits = habits.filter(
-    ({ status, daysOfWeek }) => status === 'active' && daysOfWeek.length > 0
-  )
-
-  if (activeHabits.length === 0) {
-    return { current, previous, average: 0 }
-  }
-
-  const firstCreatedDate = activeHabits
-    .map(({ createdAt }) => parseDateKey(createdAt.slice(0, 10)))
-    .reduce((earliest, date) => (date < earliest ? date : earliest))
-  let totalWeeklyPercentage = 0
-  let weeksWithOpportunities = 0
-
-  for (
-    let weekStart = getWeekStart(firstCreatedDate);
-    weekStart <= currentStart;
-    weekStart = addDays(weekStart, 7)
-  ) {
-    const weekEnd = addDays(weekStart, 6)
-    const end = weekEnd < today ? weekEnd : today
-    const stats = getWeekStats(habits, completions, weekStart, end)
-    if (stats.opportunities > 0) {
-      totalWeeklyPercentage += stats.percentage
-      weeksWithOpportunities += 1
-    }
-  }
 
   return {
     current,
     previous,
-    average:
-      weeksWithOpportunities === 0
-        ? 0
-        : Math.round(totalWeeklyPercentage / weeksWithOpportunities)
+    average: getAverageDailyPercentage(habits, completions, currentStart, today)
   }
 }
 

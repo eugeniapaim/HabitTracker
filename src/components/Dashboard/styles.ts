@@ -34,7 +34,8 @@ export const MetricsCards = styled.div`
 
 export const SideCards = styled.div`
   display: grid;
-  grid-template-rows: repeat(2, minmax(260px, 1fr));
+  grid-template-rows: auto auto;
   gap: 12px;
   min-width: 0;
+  align-items: start;
 `

@@ -1,173 +1,253 @@
 # Habit Tracker
 
-Aplicação web para acompanhar hábitos e registrar a frequência com que são realizados. Cadastre seus hábitos, defina em quais dias da semana cada um deve acontecer, marque como concluído no dia e acompanhe sua evolução por calendário, sequência de dias (streak) e percentual de conclusão.
+Aplicação web para cadastro e acompanhamento de hábitos. O usuário pode definir a frequência semanal de cada hábito, registrar conclusões por data e acompanhar indicadores de progresso no dashboard.
 
-> Projeto em desenvolvimento.
+O projeto está em desenvolvimento ativo e já conta com uma interface funcional, estado global, persistência local e regras de cálculo para métricas e sequências.
 
-## Funcionalidades
+## Visão geral
 
-- **Cadastro de hábitos:** crie hábitos com nome e cor de identificação.
-- **Frequência semanal:** escolha os dias da semana em que cada hábito deve ser feito (de 1 a 7 dias).
-- **Conclusão diária:** marque um hábito como concluído ou desmarque, com atualização imediata dos indicadores.
-- **Calendário de atividades:** visualize, dia a dia, quantos hábitos foram concluídos no mês.
-- **Sequência (streak):** acompanhe quantos dias seguidos cada hábito foi cumprido, considerando apenas os dias em que ele estava previsto.
-- **Percentual de conclusão:** veja a taxa de conclusão do dia e da semana.
+O dashboard permite consultar hábitos ativos e arquivados, navegar pelo calendário, selecionar datas anteriores e registrar ou remover conclusões. Os dados permanecem disponíveis entre sessões por meio do `localStorage`.
+
+## Funcionalidades implementadas
+
+### Gestão de hábitos
+
+- Cadastro de hábitos com nome, descrição, cor e dias da semana.
+- Frequência semanal com seleção individual de dias.
+- Edição dos dados de um hábito.
+- Exclusão permanente de hábitos e suas conclusões.
+- Arquivamento e reativação de hábitos.
+- Paginação da lista, com cinco hábitos por página.
+- Dados demonstrativos iniciais para apresentar o dashboard.
+
+### Conclusões e histórico
+
+- Marcação e desmarcação de conclusões por dia.
+- Navegação entre meses no calendário.
+- Seleção de uma data para visualizar os hábitos daquele dia.
+- Visualização dos hábitos previstos em datas passadas.
+- Cálculo das conclusões considerando a data de criação e a frequência do hábito.
+- Correção de conclusões ao trocar de mês ou consultar datas históricas.
+
+### Métricas e dashboard
+
+- Percentual de conclusão do dia atual.
+- Média diária de conclusão da semana.
+- Percentual da semana atual.
+- Percentual da semana anterior.
+- Frequência semanal em gráfico de barras.
+- Sequência atual de cada hábito.
+- Melhor sequência histórica de cada hábito.
+- Destaque dos três melhores hábitos ativos no bloco de sequência.
+- Identificação visual das conclusões no calendário.
+
+### Persistência e experiência
+
+- Estado salvo automaticamente no `localStorage`.
+- Validação dos dados carregados do armazenamento local.
+- Interface responsiva baseada no layout desktop e mobile.
+- Controles acessíveis com rótulos, estados de seleção e fechamento de diálogos por `Escape`.
 
 ## Tecnologias
 
 | Camada | Tecnologia |
 | --- | --- |
-| Interface | React + TypeScript |
-| Estado global | Redux (recomendado: Redux Toolkit) |
-| Estilos | Arquivos `styles.ts` por componente |
-| Base do projeto | Create React App |
-| Design | Figma (desktop e mobile) |
+| Interface | React 18 |
+| Linguagem | TypeScript |
+| Estado global | Redux Toolkit |
+| Integração React + Redux | React Redux |
+| Estilos | styled-components |
+| Ícones | Lucide React |
+| Inicialização | Create React App |
+| Testes | Jest + React Testing Library |
+| Persistência | localStorage |
 
 ## Como executar
 
-Pré-requisito: [Node.js](https://nodejs.org/) (versão LTS).
+### Pré-requisitos
+
+- Node.js em versão LTS
+- npm
+
+### Instalação e execução
 
 ```bash
-# instalar as dependências
 npm install
-
-# iniciar em modo de desenvolvimento
 npm start
+```
+
+A aplicação será aberta em `http://localhost:3000`.
+
+### Comandos disponíveis
+
+```bash
+# executar os testes
+npm test
 
 # gerar a build de produção
 npm run build
 ```
 
-A aplicação abre em `http://localhost:3000`.
+## Estrutura do projeto
 
-## Arquitetura
-
-O projeto separa **componentes reutilizáveis** (`components`) de **áreas da aplicação** (`container`). Cada componente fica em sua própria pasta, com `index.tsx` (lógica e estrutura) e `styles.ts` (estilos).
-
-```
+```text
 src/
 ├── components/
-│   └── BotoesMenuUser/
-│       ├── IconesMenu/
-│       ├── Notificacoes/
-│       ├── NovoHabito/
-│       │   ├── index.tsx
-│       │   └── styles.ts
-│       ├── Usuario/
-│       │   ├── index.tsx
-│       │   └── styles.ts
-│       ├── index.tsx
-│       └── styles.ts
+│   ├── BotoesMenuUser/
+│   ├── Dashboard/
+│   │   ├── Calendario/
+│   │   ├── Conclusao/
+│   │   ├── FrequenciaSemanal/
+│   │   ├── Saudacao/
+│   │   ├── SequenciaHabitos/
+│   │   └── TodosHabitos/
+│   ├── HabitForm/
+│   └── IconesMenu/
 ├── container/
 │   ├── BarraLateral/
-│   │   ├── index.tsx
-│   │   └── styles.ts
-│   └── Inicio/
-│       ├── Nav/
-│       │   ├── MenuUsuario/
-│       │   │   ├── index.tsx
-│       │   │   └── styles.ts
-│       │   └── Pesquisa/
-│       │       ├── index.tsx
-│       │       └── styles.ts
-│       ├── index.tsx
-│       └── styles.ts
+│   └── MenuSup/
+├── models/
+├── pages/
+│   └── Dashboard/
+├── store/
+│   ├── slices/
+│   ├── dashboardMetrics.ts
+│   ├── persistence.ts
+│   ├── streaks.ts
+│   └── demoData.ts
 ├── styles/
-│   └── index.ts          # estilos globais
 ├── App.tsx
-├── index.tsx
-├── react-app-env.d.ts
-└── reportWebVitals.ts
+└── index.tsx
 ```
 
-### Convenções
+Os componentes usam a convenção de pasta própria com `index.tsx` e `styles.ts`. As áreas maiores da interface ficam em `container/` e `pages/`, enquanto componentes reutilizáveis ficam em `components/`.
 
-- **Uma pasta por componente**, com `index.tsx` e `styles.ts`.
-- **`components/`** guarda peças reutilizáveis (botões, ícones, itens de menu).
-- **`container/`** guarda as áreas maiores da tela (barra lateral, página inicial), que compõem os componentes.
-- **`styles/`** concentra os estilos globais.
-- Nomes de pastas em PascalCase e sem acentos.
+## Arquitetura de estado
 
-## Gerenciamento de estado com Redux
+O Redux Toolkit mantém os dados em quatro partes:
 
-O estado dos hábitos é global, pois vários pontos da tela leem os mesmos dados: lista de hábitos, calendário, sequência e percentual. A proposta é guardar apenas o essencial no Redux e **calcular o resto com seletores**.
+| Estado | Responsabilidade |
+| --- | --- |
+| `habits` | Hábitos cadastrados, edição, arquivamento e exclusão |
+| `completions` | Conclusões associadas a um hábito e a uma data |
+| `filters` | Estado reservado para filtros da aplicação |
+| `notifications` | Estado reservado para notificações |
 
-### Estrutura sugerida (a criar)
+Store tipada:
 
-```
-src/
-└── store/
-    ├── index.ts              # configureStore
-    ├── hooks.ts              # useAppDispatch e useAppSelector tipados
-    └── habitos/
-        ├── habitosSlice.ts   # estado e reducers
-        └── selectors.ts      # streak, percentuais, hábitos do dia
-```
+- `useAppDispatch` fornece dispatch com tipagem.
+- `useAppSelector` permite selecionar dados tipados do estado.
 
-### Formato do estado
+Ao excluir um hábito, suas conclusões são removidas automaticamente por meio de um `extraReducer`.
+
+## Modelos principais
 
 ```ts
-type DiaSemana = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = domingo
+type Weekday =
+  | 'monday'
+  | 'tuesday'
+  | 'wednesday'
+  | 'thursday'
+  | 'friday'
+  | 'saturday'
+  | 'sunday'
 
-interface Habito {
-  id: string;
-  nome: string;
-  cor: string;
-  diasDaSemana: DiaSemana[]; // frequência semanal
-  criadoEm: string;          // ISO, ex.: "2026-11-25"
+interface Habit {
+  id: string
+  name: string
+  description?: string
+  color: string
+  daysOfWeek: Weekday[]
+  createdAt: string
+  status: 'active' | 'archived'
 }
 
-interface HabitosState {
-  itens: Habito[];
-  // datas concluídas por hábito, ex.: { "abc": ["2026-11-24", "2026-11-25"] }
-  conclusoes: Record<string, string[]>;
+interface HabitCompletion {
+  id: string
+  habitId: string
+  date: string
 }
 ```
 
-### Actions
+## Regras de cálculo
 
-| Action | O que faz |
-| --- | --- |
-| `adicionarHabito` | Cadastra um novo hábito com sua frequência semanal |
-| `editarHabito` | Altera nome, cor ou dias da semana |
-| `removerHabito` | Remove o hábito e suas conclusões |
-| `alternarConclusao` | Marca ou desmarca o hábito em uma data |
+### Frequência
 
-### Seletores (valores derivados)
+Um hábito só conta como previsto em uma data quando:
 
-| Seletor | Resultado |
-| --- | --- |
-| `selecionarHabitosDoDia(data)` | Hábitos previstos para o dia da semana informado |
-| `selecionarPercentualDoDia(data)` | Concluídos ÷ previstos, em % |
-| `selecionarPercentualDaSemana` | Taxa de conclusão da semana atual |
-| `selecionarStreak(idHabito)` | Dias seguidos cumpridos, ignorando dias fora da frequência |
-| `selecionarMapaDoMes(mes)` | Intensidade de conclusão por dia, para o calendário |
+- a data não é anterior à criação do hábito;
+- o dia da semana está incluído em `daysOfWeek`;
+- o hábito está ativo, exceto em consultas históricas que precisam considerar arquivamentos e conclusões anteriores.
 
-### Regra da sequência (streak)
+### Conclusão diária
 
-Percorre-se o histórico do dia atual para trás. Dias em que o hábito não estava previsto são ignorados e não quebram a sequência. A sequência termina no primeiro dia previsto sem conclusão. Se o dia de hoje ainda não foi concluído, ele não quebra a sequência.
+O percentual diário é calculado por:
 
-### Persistência
+```text
+hábitos concluídos / hábitos previstos no dia
+```
 
-Na primeira versão, o estado pode ser salvo no `localStorage` (por exemplo, com `store.subscribe`). Depois, pode ser trocado por uma API sem mudar os componentes.
+### Sequência atual
 
-## Design
+Os dias fora da frequência são ignorados. Quando o dia atual é previsto e ainda não foi concluído, ele não quebra a sequência anterior. A sequência termina no primeiro dia previsto sem conclusão.
 
-O protótipo está no Figma, com versão desktop (1440 px) e mobile (390 px), incluindo painel, lista de hábitos, sequência, calendário e percentual de conclusão.
+### Melhor sequência
 
-[Abrir protótipo no Figma](https://www.figma.com/design/mDAsrUjGzbVQjSej4WAb1R)
+A melhor sequência percorre todos os dias previstos desde a criação do hábito até a data de referência e mantém o maior bloco consecutivo concluído.
+
+## Persistência
+
+O estado persistido utiliza a chave:
+
+```text
+habit-tracker:redux-state:v1
+```
+
+O módulo `persistence.ts` valida o formato dos dados lidos. Caso o JSON ou o formato interno seja inválido, uma exceção é lançada com uma mensagem específica em português.
+
+## Testes
+
+Há testes unitários e de componentes cobrindo:
+
+- cálculo de sequência atual e melhor sequência;
+- métricas diárias, semanais e do calendário;
+- persistência e validação do estado;
+- navegação e seleção no calendário;
+- listagem, arquivamento, paginação e conclusões dos hábitos.
+
+Para executar:
+
+```bash
+npm test
+```
 
 ## Roadmap
 
-- [ ] Estrutura base e navegação (barra lateral, topo, pesquisa)
-- [ ] Store Redux e slice de hábitos
-- [ ] Cadastro de hábitos com frequência semanal
-- [ ] Marcar hábitos como concluídos
-- [ ] Calendário de atividades
-- [ ] Sequência (streak) e percentual de conclusão
-- [ ] Versão responsiva (mobile)
-- [ ] Persistência dos dados
+- [x] Estrutura base e navegação.
+- [x] Layout do dashboard.
+- [x] Store Redux Toolkit.
+- [x] Redux persistido no `localStorage`.
+- [x] Cadastro de hábitos.
+- [x] Frequência semanal.
+- [x] Edição, exclusão, arquivamento e reativação.
+- [x] Marcação de conclusões.
+- [x] Calendário com navegação e histórico.
+- [x] Sequência atual e melhor sequência.
+- [x] Percentuais diário e semanal.
+- [x] Frequência semanal em gráfico.
+- [x] Paginação da lista de hábitos.
+- [ ] Pesquisa de hábitos.
+- [ ] Notificações no menu superior.
+- [ ] Responsividade completa em todos os tamanhos.
+- [ ] Integração com API ou banco de dados.
+- [ ] Sistema de usuário e autenticação.
+
+## Design
+
+O protótipo contempla versões desktop e mobile do dashboard, com barra lateral, calendário, lista de hábitos, sequência, frequência semanal e conclusão.
+
+[Abrir protótipo no Figma](https://www.figma.com/design/mDAsrUjGzbVQjSej4WAb1R)
 
 ## Licença
 
-Defina a licença do projeto (por exemplo, MIT).
+Licença ainda a ser definida. Sugestão para uso aberto: MIT.

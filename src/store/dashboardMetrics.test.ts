@@ -66,7 +66,7 @@ describe('dashboard metrics', () => {
     })
   })
 
-  it('calculates current, previous, and mean weekly rates from scheduled opportunities', () => {
+  it('calculates daily mean and weekly rates from scheduled opportunities', () => {
     const daily = makeHabit('daily', [
       'monday',
       'tuesday',
@@ -77,20 +77,27 @@ describe('dashboard metrics', () => {
       'sunday'
     ])
     const threeDays = makeHabit('three-days', ['monday', 'wednesday', 'friday'])
+    const tuesday = makeHabit('tuesday', ['tuesday'])
     const completions = [
       makeCompletion('daily', '2025-01-01'),
       makeCompletion('three-days', '2025-01-01'),
-      makeCompletion('daily', '2025-01-05'),
       makeCompletion('daily', '2025-01-06'),
-      makeCompletion('three-days', '2025-01-06')
+      makeCompletion('three-days', '2025-01-06'),
+      makeCompletion('daily', '2025-01-07'),
+      makeCompletion('three-days', '2025-01-07'),
+      makeCompletion('daily', '2025-01-10')
     ]
 
     expect(
-      getWeeklyStats([daily, threeDays], completions, new Date(2025, 0, 6))
+      getWeeklyStats(
+        [daily, threeDays, tuesday],
+        completions,
+        new Date(2025, 0, 8)
+      )
     ).toEqual({
-      current: { completed: 3, opportunities: 3, percentage: 100 },
+      current: { completed: 3, opportunities: 7, percentage: 43 },
       previous: { completed: 2, opportunities: 6, percentage: 33 },
-      average: 67
+      average: 38
     })
   })
 

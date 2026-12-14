@@ -1,9 +1,10 @@
 import '@testing-library/jest-dom'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { demoHabits } from '../../../store/demoData'
 import { createAppStore } from '../../../store'
 import { PersistedState, writePersistedState } from '../../../store/persistence'
+import { addHabit } from '../../../store/slices/habitsSlice'
 import NovoHabito from '../../BotoesMenuUser/NovoHabito'
 import TodosHabitos from './index'
 
@@ -49,6 +50,40 @@ describe('habit CRUD interface', () => {
     expect(createAppStore(window.localStorage).getState().habits).toEqual(
       appStore.getState().habits
     )
+  })
+
+  it('shows at most five habits per page and lets the user navigate', () => {
+    const appStore = renderHabits()
+    act(() => {
+      appStore.dispatch(
+        addHabit({
+          ...demoHabits[0],
+          id: 'demo-yoga',
+          name: 'Fazer yoga'
+        })
+      )
+    })
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+    expect(screen.getByText('Fazer yoga')).toBeInTheDocument()
+    expect(screen.getByText('Página 2 de 2')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Página anterior' }))
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(5)
+    expect(screen.queryByText('Fazer yoga')).not.toBeInTheDocument()
+    expect(screen.getByText('Página 1 de 2')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+    expect(screen.getByText('Fazer yoga')).toBeInTheDocument()
+    expect(screen.getByText('Página 2 de 2')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Página anterior' }))
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(5)
+    expect(screen.getByText('Correr 2 km')).toBeInTheDocument()
   })
 
   it('edits the existing habit and archives and reactivates it', () => {
