@@ -4,8 +4,10 @@ import { Card } from '../sharedStyles'
 export { CardHeading, RoundArrow } from '../sharedStyles'
 
 export const FrequencyCard = styled(Card)`
-  height: auto;
-  min-height: 220px;
+  height: 260px;
+  min-height: 260px;
+  box-sizing: border-box;
+  align-self: start;
 `
 
 export const Chart = styled.div`
