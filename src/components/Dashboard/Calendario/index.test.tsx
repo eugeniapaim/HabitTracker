@@ -74,6 +74,69 @@ describe('activity calendar', () => {
     expect(screen.getByText(currentMonth)).toBeInTheDocument()
   })
 
+  it('keeps the selected day completions when navigating between months', () => {
+    const todayKey = getLocalDateKey()
+    writePersistedState(
+      savedState([
+        {
+          id: 'today-completion',
+          habitId: 'demo-running',
+          date: todayKey
+        }
+      ])
+    )
+    const appStore = createAppStore(window.localStorage)
+    render(
+      <Provider store={appStore}>
+        <CalendarSelectionHarness />
+      </Provider>
+    )
+    const selectedDateLabel = new Date(
+      `${todayKey}T00:00:00`
+    ).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+
+    expect(
+      screen.getByText(`Conclusões em ${selectedDateLabel}`)
+    ).toBeInTheDocument()
+    expect(screen.getByText('Correr 2 km')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
+
+    expect(
+      screen.getByText(`Conclusões em ${selectedDateLabel}`)
+    ).toBeInTheDocument()
+    expect(screen.getByText('Correr 2 km')).toBeInTheDocument()
+
+    const otherDate = new Date(
+      new Date().getFullYear(),
+      new Date().getMonth() - 1,
+      1
+    )
+    const otherDateLabel = otherDate.toLocaleDateString('pt-BR', {
+      day: 'numeric',
+      month: 'long'
+    })
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${otherDate.toLocaleDateString('pt-BR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        })}, 0 conclusões`
+      })
+    )
+
+    expect(
+      screen.getByText(`Conclusões em ${otherDateLabel}`)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Nenhum hábito concluído nesta data.')
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(`Conclusões em ${selectedDateLabel}`)
+    ).not.toBeInTheDocument()
+  })
+
   it('shows the habits recorded on a selected past day in the habits block', () => {
     const pastDate = getLocalDateKey(addDays(new Date(), -1))
     writePersistedState(

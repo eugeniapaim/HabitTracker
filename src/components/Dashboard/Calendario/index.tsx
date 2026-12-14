@@ -62,7 +62,6 @@ const Calendario = ({ selectedDate, onSelectDate }: CalendarioProps) => {
     setDisplayedMonth(
       (month) => new Date(month.getFullYear(), month.getMonth() + amount, 1)
     )
-    onSelectDate(null)
   }
 
   return (
