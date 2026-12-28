@@ -2,6 +2,8 @@ import * as S from './styles'
 import * as I from '../../components/IconesMenu'
 import { useEffect, useRef, useState } from 'react'
 import HabitForm from '../../components/HabitForm'
+import { useAppDispatch } from '../../store/hooks'
+import { signOut } from '../../store/slices/authSlice'
 
 const navigationItems = [
   { id: 'visao-geral', label: 'Visão geral', icon: <I.Grid /> },
@@ -14,6 +16,7 @@ const navigationItems = [
 ]
 
 const BarraLateral = () => {
+  const dispatch = useAppDispatch()
   const [activeItem, setActiveItem] = useState('tarefas')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isFormOpen, setIsFormOpen] = useState(false)
@@ -75,7 +78,10 @@ const BarraLateral = () => {
                   type="button"
                   aria-label={item.label}
                   $active={activeItem === item.id}
-                  onClick={() => setActiveItem(item.id)}
+                  onClick={() => {
+                    setActiveItem(item.id)
+                    if (item.id === 'sair') dispatch(signOut())
+                  }}
                 >
                   {item.icon}
                 </S.ItemIcone>
@@ -91,7 +97,10 @@ const BarraLateral = () => {
                   type="button"
                   aria-label={item.label}
                   $active={activeItem === item.id}
-                  onClick={() => setActiveItem(item.id)}
+                  onClick={() => {
+                    setActiveItem(item.id)
+                    if (item.id === 'sair') dispatch(signOut())
+                  }}
                 >
                   {item.icon}
                 </S.ItemIcone>
@@ -115,7 +124,10 @@ const BarraLateral = () => {
                   type="button"
                   role="menuitem"
                   $active={activeItem === item.id}
-                  onClick={() => selectMobileItem(item.id)}
+                  onClick={() => {
+                    selectMobileItem(item.id)
+                    if (item.id === 'sair') dispatch(signOut())
+                  }}
                 >
                   <span>{item.icon}</span>
                   {item.label}

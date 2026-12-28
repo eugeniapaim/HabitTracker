@@ -4,6 +4,7 @@ import filtersReducer from './slices/filtersSlice'
 import habitsReducer from './slices/habitsSlice'
 import notificationsReducer from './slices/notificationsSlice'
 import profileReducer from './slices/profileSlice'
+import authReducer, { initialAuthState } from './slices/authSlice'
 import { demoHabits } from './demoData'
 import {
   PersistedState,
@@ -12,6 +13,7 @@ import {
 } from './persistence'
 
 const reducer = {
+  auth: authReducer,
   habits: habitsReducer,
   completions: completionsReducer,
   filters: filtersReducer,
@@ -35,7 +37,10 @@ export const createAppStore = (storage: Storage = window.localStorage) => {
   const persistedState = readPersistedState(storage)
   const appStore = configureStore({
     reducer,
-    preloadedState: persistedState ?? initialState
+    preloadedState: {
+      ...(persistedState ?? initialState),
+      auth: initialAuthState
+    }
   })
 
   appStore.subscribe(() => {

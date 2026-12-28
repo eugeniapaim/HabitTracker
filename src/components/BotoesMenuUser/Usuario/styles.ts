@@ -68,3 +68,14 @@ export const Save = styled.button`
     cursor: not-allowed;
   }
 `
+
+export const Logout = styled.button`
+  height: 40px;
+  border: 1px solid #ddd8e8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #9e3527;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+`

@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import { setUserName } from '../../../store/slices/profileSlice'
+import { signOut } from '../../../store/slices/authSlice'
 import * as S from './styles'
 
 type Props = {
@@ -66,6 +67,9 @@ const Avatar = ({ nome }: Props) => {
             <S.Save type="submit" disabled={!draftName.trim()}>
               Salvar
             </S.Save>
+            <S.Logout type="button" onClick={() => dispatch(signOut())}>
+              Sair
+            </S.Logout>
           </S.Form>
         </S.Panel>
       )}

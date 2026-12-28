@@ -7,7 +7,17 @@ export const WrapperBotoes = styled.div`
   gap: 8px;
 
   @media (max-width: 720px) {
-    display: none;
+    display: flex;
+    margin-left: auto;
+
+    > div:first-child,
+    > div:nth-child(2) {
+      display: none;
+    }
+
+    > div:nth-child(3) {
+      display: flex;
+    }
   }
 `
 
