@@ -131,6 +131,10 @@ export const Item = styled.button<{ $unread: boolean }>`
   flex-direction: column;
   gap: 3px;
 
+  small {
+    color: #9a96a5;
+  }
+
   & + & {
     margin-top: 6px;
   }
