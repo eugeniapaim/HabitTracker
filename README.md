@@ -194,13 +194,6 @@ O percentual diário é calculado por:
 hábitos concluídos / hábitos previstos no dia
 ```
 
-Ao consultar uma data passada no calendário, hábitos ativos previstos naquele
-dia da semana continuam visíveis mesmo quando a data é anterior ao `createdAt`
-do hábito. Dias anteriores à criação não contam como falha enquanto estiverem
-sem marcação. Ao registrar uma conclusão nessa data, ela passa a contar como
-prevista e concluída nas métricas e sequências. Datas futuras não podem ser
-selecionadas para marcar conclusões.
-
 ### Sequência atual
 
 Os dias fora da frequência são ignorados. Quando o dia atual é previsto e ainda não foi concluído, ele não quebra a sequência anterior. A sequência termina no primeiro dia previsto sem conclusão.

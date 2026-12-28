@@ -111,9 +111,7 @@ const Calendario = ({ selectedDate, onSelectDate }: CalendarioProps) => {
                 }
               )}, ${completionCounts[dateKey] ?? 0} conclusões`}
               aria-pressed={dateKey === selectedDate}
-              onClick={() => {
-                if (dateKey <= todayKey) onSelectDate(dateKey)
-              }}
+              onClick={() => onSelectDate(dateKey)}
             >
               {Number(dateKey.slice(-2))}
             </S.Day>

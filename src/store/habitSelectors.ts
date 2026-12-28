@@ -5,7 +5,6 @@ import { RootState } from './index'
 import { getHabitsScheduledForDate } from './dashboardMetrics'
 import { HabitFilter, HabitSort } from './slices/filtersSlice'
 import { calculateCurrentStreak, parseDateKey } from './streaks'
-import { Weekday } from '../models/Weekday'
 
 const getFilter = (state: RootState): HabitFilter =>
   state.filters.habitFilter ?? 'active'
@@ -66,21 +65,15 @@ export const selectVisibleHabits = createSelector(
 
     let filteredHabits: Habit[]
     if (isHistoricalDate) {
-      const selectedDate = parseDateKey(dateKey)
-      const weekday = [
-        'sunday',
-        'monday',
-        'tuesday',
-        'wednesday',
-        'thursday',
-        'friday',
-        'saturday'
-      ][selectedDate.getDay()] as Weekday
+      const scheduledHabitIds = new Set(
+        getHabitsScheduledForDate(habits, parseDateKey(dateKey), true).map(
+          ({ id }) => id
+        )
+      )
       filteredHabits = habits.filter(
-        (habit) =>
-          habit.status === 'active' &&
-          (habit.daysOfWeek.includes(weekday) ||
-            completedHabitIds.has(habit.id))
+        ({ id, createdAt }) =>
+          createdAt.slice(0, 10) <= dateKey &&
+          (scheduledHabitIds.has(id) || completedHabitIds.has(id))
       )
     } else {
       const scheduledHabitIds = new Set(

@@ -65,9 +65,7 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
   const searchQuery = useAppSelector((state) => state.filters.searchQuery ?? '')
   const todayKey = getLocalDateKey()
   const viewedDate = selectedDate ?? todayKey
-  const isPastDate = viewedDate < todayKey
-  const isFutureDate = viewedDate > todayKey
-  const isHistoricalDate = isPastDate
+  const isHistoricalDate = viewedDate !== todayKey
   const dateLabel = new Date(`${viewedDate}T00:00:00`).toLocaleDateString(
     'pt-BR',
     { day: 'numeric', month: 'long', year: 'numeric' }
@@ -79,7 +77,7 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
   const [currentPage, setCurrentPage] = useState(1)
   const previousHabitIds = useRef(new Set(habits.map(({ id }) => id)))
   const visibleHabits = useAppSelector((state) =>
-    isFutureDate ? [] : selectVisibleHabits(state, viewedDate, isHistoricalDate)
+    selectVisibleHabits(state, viewedDate, isHistoricalDate)
   )
   const totalPages = Math.ceil(visibleHabits.length / HABITS_PER_PAGE)
   const page = Math.min(currentPage, Math.max(totalPages, 1))
