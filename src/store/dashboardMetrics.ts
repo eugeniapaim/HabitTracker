@@ -64,8 +64,20 @@ export const getDailyCompletionStats = (
   const completed = scheduledHabits.filter(({ id }) =>
     completedHabitIds.has(id)
   ).length
+  let opportunities = scheduledHabits.length
+  let preCreationCompleted = 0
 
-  return makeStats(completed, scheduledHabits.length)
+  habits.forEach((habit) => {
+    if (habit.status !== 'active') return
+    if (habit.createdAt.slice(0, 10) <= dateKey) return
+    if (!habit.daysOfWeek.includes(weekdayNames[date.getDay()])) return
+    if (!completedHabitIds.has(habit.id)) return
+    preCreationCompleted += 1
+  })
+
+  if (preCreationCompleted > 0) opportunities += preCreationCompleted
+
+  return makeStats(completed + preCreationCompleted, opportunities)
 }
 
 const getWeekStats = (

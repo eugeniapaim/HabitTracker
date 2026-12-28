@@ -119,4 +119,27 @@ describe('dashboard metrics', () => {
       average: 0
     })
   })
+
+  it('counts marked pre-creation days only as opportunities', () => {
+    const habit = makeHabit(
+      'late-created',
+      ['monday'],
+      'active',
+      '2025-01-06T12:00:00.000Z'
+    )
+    const date = new Date(2024, 11, 30)
+
+    expect(getDailyCompletionStats([habit], [], date)).toEqual({
+      completed: 0,
+      opportunities: 0,
+      percentage: 0
+    })
+    expect(
+      getDailyCompletionStats(
+        [habit],
+        [makeCompletion('late-created', '2024-12-30')],
+        date
+      )
+    ).toEqual({ completed: 1, opportunities: 1, percentage: 100 })
+  })
 })

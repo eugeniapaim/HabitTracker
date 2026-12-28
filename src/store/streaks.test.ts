@@ -85,4 +85,15 @@ describe('habit streak calculations', () => {
     const removed = completions(['2024-01-01', '2024-01-05'])
     expect(calculateBestStreak(habit, removed, new Date(2024, 0, 5))).toBe(1)
   })
+
+  it('includes scheduled completions recorded before createdAt', () => {
+    const habit = {
+      ...makeHabit(['monday']),
+      createdAt: '2024-01-08T00:00:00.000Z'
+    }
+    const history = completions(['2024-01-01', '2024-01-08'])
+
+    expect(calculateCurrentStreak(habit, history, new Date(2024, 0, 8))).toBe(2)
+    expect(calculateBestStreak(habit, history, new Date(2024, 0, 8))).toBe(2)
+  })
 })
