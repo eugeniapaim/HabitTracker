@@ -66,6 +66,22 @@ export const calculateCurrentStreak = (
   )
   const todayKey = getLocalDateKey(referenceDate)
   const scheduledDates = getScheduledDates(habit, referenceDate)
+  const preCreationCompletionDates = completions
+    .filter(
+      ({ habitId, date }) =>
+        habitId === habit.id &&
+        date < habit.createdAt.slice(0, 10) &&
+        habit.daysOfWeek.includes(weekdayNames[parseDateKey(date).getDay()])
+    )
+    .map(({ date }) => parseDateKey(date))
+  const scheduledKeys = new Set(
+    scheduledDates.map((date) => getLocalDateKey(date))
+  )
+  preCreationCompletionDates.forEach((date) => {
+    const dateKey = getLocalDateKey(date)
+    if (!scheduledKeys.has(dateKey)) scheduledDates.push(date)
+  })
+  scheduledDates.sort((left, right) => left.getTime() - right.getTime())
   if (scheduledDates.length === 0) return 0
 
   let cursor = scheduledDates.length - 1
@@ -99,7 +115,24 @@ export const calculateBestStreak = (
 
   let streak = 0
   let best = 0
-  getScheduledDates(habit, referenceDate).forEach((date) => {
+  const scheduledDates = getScheduledDates(habit, referenceDate)
+  const preCreationCompletionDates = completions
+    .filter(
+      ({ habitId, date }) =>
+        habitId === habit.id &&
+        date < habit.createdAt.slice(0, 10) &&
+        habit.daysOfWeek.includes(weekdayNames[parseDateKey(date).getDay()])
+    )
+    .map(({ date }) => parseDateKey(date))
+  const scheduledKeys = new Set(
+    scheduledDates.map((date) => getLocalDateKey(date))
+  )
+  preCreationCompletionDates.forEach((date) => {
+    const dateKey = getLocalDateKey(date)
+    if (!scheduledKeys.has(dateKey)) scheduledDates.push(date)
+  })
+  scheduledDates.sort((left, right) => left.getTime() - right.getTime())
+  scheduledDates.forEach((date) => {
     if (completedDates.has(getLocalDateKey(date))) {
       streak += 1
       best = Math.max(best, streak)

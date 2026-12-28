@@ -120,4 +120,13 @@ describe('habit selectors', () => {
     appStore.dispatch(deleteHabit('jumping'))
     expect(getVisibleIds(appStore)).not.toContain('jumping')
   })
+
+  it('shows active habits on a past weekday even before creation', () => {
+    const appStore = createStore()
+    const pastDate = '2024-12-30' as HabitCompletion['date']
+    const visible = selectVisibleHabits(appStore.getState(), pastDate, true)
+
+    expect(visible.map(({ id }) => id)).toContain('running')
+    expect(visible.map(({ id }) => id)).not.toContain('archived')
+  })
 })

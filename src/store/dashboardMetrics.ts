@@ -61,11 +61,22 @@ export const getDailyCompletionStats = (
       .filter(({ date: completionDate }) => completionDate === dateKey)
       .map(({ habitId }) => habitId)
   )
-  const completed = scheduledHabits.filter(({ id }) =>
+  let completed = scheduledHabits.filter(({ id }) =>
     completedHabitIds.has(id)
   ).length
+  let opportunities = scheduledHabits.length
 
-  return makeStats(completed, scheduledHabits.length)
+  habits.forEach((habit) => {
+    if (habit.status !== 'active') return
+    const createdKey = habit.createdAt.slice(0, 10)
+    if (createdKey <= dateKey) return
+    if (!habit.daysOfWeek.includes(weekdayNames[date.getDay()])) return
+    if (!completedHabitIds.has(habit.id)) return
+    opportunities += 1
+    completed += 1
+  })
+
+  return makeStats(completed, opportunities)
 }
 
 const getWeekStats = (

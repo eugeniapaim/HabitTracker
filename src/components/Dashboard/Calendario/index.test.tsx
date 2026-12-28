@@ -73,6 +73,31 @@ describe('activity calendar', () => {
     mockSuccessfulSupabase()
   })
 
+  it('does not allow selecting a future date', () => {
+    const appStore = createAppStore(window.localStorage)
+    const onSelectDate = jest.fn()
+    render(
+      <Provider store={appStore}>
+        <Calendario
+          selectedDate={getLocalDateKey()}
+          onSelectDate={onSelectDate}
+        />
+      </Provider>
+    )
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    const tomorrowKey = getLocalDateKey(tomorrow)
+    const button = screen.getByRole('button', {
+      name: `${new Date(`${tomorrowKey}T00:00:00`).toLocaleDateString('pt-BR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      })}, 0 conclusões`
+    })
+    fireEvent.click(button)
+    expect(onSelectDate).not.toHaveBeenCalled()
+  })
+
   it('shows the current month and navigates to adjacent months', () => {
     const appStore = createAppStore(window.localStorage)
     render(
