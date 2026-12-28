@@ -17,7 +17,8 @@ const persistedState: PersistedState = {
     }
   ],
   filters: {},
-  notifications: []
+  notifications: { items: [], readIds: [] },
+  profile: { name: 'Rafael' }
 }
 
 describe('Redux state persistence', () => {

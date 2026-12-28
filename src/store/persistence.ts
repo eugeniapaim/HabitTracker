@@ -2,6 +2,9 @@ import { Habit } from '../models/Habit'
 import { HabitCompletion } from '../models/HabitCompletion'
 import { Weekday } from '../models/Weekday'
 import { FiltersState, HabitFilter, HabitSort } from './slices/filtersSlice'
+import { NotificationsState } from './slices/notificationsSlice'
+import { ProfileState } from './slices/profileSlice'
+import { HabitNotification } from '../models/Notification'
 
 export const STORAGE_KEY = 'habit-tracker:redux-state:v1'
 
@@ -9,7 +12,8 @@ export interface PersistedState {
   habits: Habit[]
   completions: HabitCompletion[]
   filters: Partial<FiltersState>
-  notifications: unknown[]
+  notifications: NotificationsState
+  profile: ProfileState
 }
 
 const weekdays: Weekday[] = [
@@ -87,6 +91,60 @@ const parseFilters = (
   return filters
 }
 
+const isNotification = (value: unknown): value is HabitNotification => {
+  if (!isRecord(value)) return false
+  const date = value.date
+  return (
+    typeof value.id === 'string' &&
+    value.type === 'completion' &&
+    typeof value.habitId === 'string' &&
+    typeof value.habitName === 'string' &&
+    typeof date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    typeof value.createdAt === 'string' &&
+    typeof value.read === 'boolean'
+  )
+}
+
+const parseNotifications = (value: unknown): NotificationsState => {
+  if (Array.isArray(value)) {
+    return {
+      items: value.filter(isNotification),
+      readIds: []
+    }
+  }
+
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.items) ||
+    !Array.isArray(value.readIds)
+  ) {
+    throw new Error(
+      'Os dados salvos do Habit Tracker possuem formato inválido.'
+    )
+  }
+  return {
+    items: value.items
+      .filter(isNotification)
+      .filter(
+        (item, index, items) =>
+          items.findIndex(({ id }) => id === item.id) === index
+      ),
+    readIds: [
+      ...new Set(
+        value.readIds.filter((id): id is string => typeof id === 'string')
+      )
+    ]
+  }
+}
+
+const parseProfile = (value: unknown): ProfileState => {
+  if (isRecord(value) && typeof value.name === 'string' && value.name.trim()) {
+    return { name: value.name.trim() }
+  }
+  return { name: 'Rafael' }
+}
+
 const parsePersistedState = (value: unknown): PersistedState => {
   if (
     !isRecord(value) ||
@@ -95,18 +153,34 @@ const parsePersistedState = (value: unknown): PersistedState => {
     !Array.isArray(value.completions) ||
     !value.completions.every(isHabitCompletion) ||
     !isRecord(value.filters) ||
-    !Array.isArray(value.notifications)
+    (value.notifications !== undefined &&
+      !Array.isArray(value.notifications) &&
+      !isRecord(value.notifications))
   ) {
     throw new Error(
       'Os dados salvos do Habit Tracker possuem formato inválido.'
     )
   }
 
+  const habits = value.habits.filter(
+    (habit, index, items) =>
+      items.findIndex((candidate) => candidate.id === habit.id) === index
+  )
+  const completions = value.completions.filter(
+    (completion, index, items) =>
+      items.findIndex(
+        (candidate) =>
+          candidate.habitId === completion.habitId &&
+          candidate.date === completion.date
+      ) === index
+  )
+
   return {
-    habits: value.habits,
-    completions: value.completions,
+    habits,
+    completions,
     filters: parseFilters(value.filters),
-    notifications: value.notifications
+    notifications: parseNotifications(value.notifications),
+    profile: parseProfile(value.profile)
   }
 }
 

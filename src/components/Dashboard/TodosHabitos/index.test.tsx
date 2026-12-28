@@ -177,7 +177,8 @@ describe('habit CRUD interface', () => {
         }
       ],
       filters: {},
-      notifications: []
+      notifications: { items: [], readIds: [] },
+      profile: { name: 'Rafael' }
     }
     writePersistedState(savedState)
     const appStore = renderHabits()

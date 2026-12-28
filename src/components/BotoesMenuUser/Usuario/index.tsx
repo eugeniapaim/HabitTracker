@@ -1,14 +1,75 @@
-import { AvatarButton } from './styles'
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react'
+import { useAppDispatch, useAppSelector } from '../../../store/hooks'
+import { setUserName } from '../../../store/slices/profileSlice'
+import * as S from './styles'
 
 type Props = {
   nome: string
 }
 
 const Avatar = ({ nome }: Props) => {
+  const dispatch = useAppDispatch()
+  const savedName = useAppSelector((state) => state.profile.name)
+  const [open, setOpen] = useState(false)
+  const [draftName, setDraftName] = useState(savedName)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => setDraftName(savedName), [savedName])
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [])
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    dispatch(setUserName(draftName))
+    setOpen(false)
+  }
+
   return (
-    <AvatarButton type="button" aria-label="Menu do usuário">
-      {nome.charAt(0).toUpperCase()}
-    </AvatarButton>
+    <S.Container ref={rootRef}>
+      <S.AvatarButton
+        type="button"
+        aria-label="Configurações do perfil"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {nome.charAt(0).toUpperCase()}
+      </S.AvatarButton>
+      {open && (
+        <S.Panel role="dialog" aria-label="Configurações do perfil">
+          <strong>Meu perfil</strong>
+          <S.Form onSubmit={handleSubmit}>
+            <label htmlFor="profile-name">Nome</label>
+            <S.Input
+              id="profile-name"
+              value={draftName}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                setDraftName(event.target.value)
+              }
+              maxLength={40}
+              autoFocus
+            />
+            <S.Save type="submit" disabled={!draftName.trim()}>
+              Salvar
+            </S.Save>
+          </S.Form>
+        </S.Panel>
+      )}
+    </S.Container>
   )
 }
 

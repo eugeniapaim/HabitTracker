@@ -3,6 +3,7 @@ import completionsReducer from './slices/completionsSlice'
 import filtersReducer from './slices/filtersSlice'
 import habitsReducer from './slices/habitsSlice'
 import notificationsReducer from './slices/notificationsSlice'
+import profileReducer from './slices/profileSlice'
 import { demoHabits } from './demoData'
 import {
   PersistedState,
@@ -14,7 +15,8 @@ const reducer = {
   habits: habitsReducer,
   completions: completionsReducer,
   filters: filtersReducer,
-  notifications: notificationsReducer
+  notifications: notificationsReducer,
+  profile: profileReducer
 }
 
 const initialState: PersistedState = {
@@ -25,7 +27,8 @@ const initialState: PersistedState = {
     habitFilter: 'active',
     habitSort: 'createdAt'
   },
-  notifications: []
+  notifications: { items: [], readIds: [] },
+  profile: { name: 'Rafael' }
 }
 
 export const createAppStore = (storage: Storage = window.localStorage) => {

@@ -20,7 +20,8 @@ const savedState = (
   habits: demoHabits,
   completions,
   filters: {},
-  notifications: []
+  notifications: { items: [], readIds: [] },
+  profile: { name: 'Rafael' }
 })
 
 const CalendarSelectionHarness = ({

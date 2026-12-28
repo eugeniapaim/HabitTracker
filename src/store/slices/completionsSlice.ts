@@ -10,7 +10,13 @@ const completionsSlice = createSlice({
   reducers: {
     toggleHabitCompletion: (
       state,
-      action: PayloadAction<{ habitId: string; date: HabitCompletion['date'] }>
+      action: PayloadAction<{
+        habitId: string
+        habitName: string
+        date: HabitCompletion['date']
+        eventId?: string
+        completed: boolean
+      }>
     ) => {
       const existing = state.find(
         ({ habitId, date }) =>

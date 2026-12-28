@@ -224,7 +224,13 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
                   dispatch(
                     toggleHabitCompletion({
                       habitId: habit.id,
-                      date: viewedDate
+                      habitName: habit.name,
+                      date: viewedDate,
+                      eventId: `${habit.id}-${viewedDate}-${Date.now()}`,
+                      completed: !completions.some(
+                        ({ habitId, date }) =>
+                          habitId === habit.id && date === viewedDate
+                      )
                     })
                   )
                 }

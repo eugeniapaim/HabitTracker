@@ -55,7 +55,8 @@ const createStore = () => {
     habits,
     completions,
     filters: {},
-    notifications: []
+    notifications: { items: [], readIds: [] },
+    profile: { name: 'Rafael' }
   })
   return createAppStore(window.localStorage)
 }
