@@ -13,6 +13,11 @@ import styled from 'styled-components'
 import { clearSupabaseData, loadSupabaseData } from './store/supabaseDataSlice'
 import { createAuthLoadGate } from './store/authLoadGate'
 import { clearWriteError } from './store/supabaseWritesSlice'
+import {
+  declineMigration,
+  inspectLegacyMigration,
+  migrateLegacyState
+} from './store/migration'
 
 const SLoading = styled.main`
   min-height: 100vh;
@@ -80,11 +85,51 @@ const WriteError = styled.div`
   }
 `
 
+const MigrationOverlay = styled.div`
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(17, 17, 17, 0.42);
+
+  section {
+    width: min(460px, 100%);
+    border-radius: 18px;
+    background: #ffffff;
+    padding: 24px;
+    box-shadow: 0 18px 48px rgba(31, 30, 38, 0.22);
+  }
+
+  p {
+    color: #5f6661;
+    margin: 12px 0;
+  }
+`
+
+const MigrationActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+
+  button {
+    height: 42px;
+    border-radius: 8px;
+    padding: 0 14px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+`
+
 function App() {
   const dispatch = useAppDispatch()
   const auth = useAppSelector((state) => state.auth)
   const authData = useAppSelector((state) => state.supabaseData)
   const writeError = useAppSelector((state) => state.writes.error)
+  const migration = useAppSelector((state) => state.migration)
   const authLoadGate = useRef(createAuthLoadGate())
 
   useEffect(() => {
@@ -116,6 +161,12 @@ function App() {
       ).then((result) => {
         if (loadSupabaseData.fulfilled.match(result)) {
           authLoadGate.current.markLoaded(currentUser.id)
+          dispatch(
+            inspectLegacyMigration({
+              userId: currentUser.id,
+              accountLabel: currentUser.email
+            })
+          )
         } else {
           authLoadGate.current.reset()
         }
@@ -197,6 +248,54 @@ function App() {
             Fechar
           </button>
         </WriteError>
+      )}
+      {migration.open && (
+        <MigrationOverlay role="presentation">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="migration-title"
+          >
+            <h2 id="migration-title">Migrar dados antigos</h2>
+            <p>
+              Encontramos {migration.habitCount} hábito
+              {migration.habitCount === 1 ? '' : 's'} salvo
+              {migration.habitCount === 1 ? '' : 's'} no navegador.
+            </p>
+            <p>
+              Migrar para a conta <strong>{migration.accountLabel}</strong>?
+            </p>
+            {migration.error && <p role="alert">{migration.error}</p>}
+            <MigrationActions>
+              <button
+                type="button"
+                onClick={() => dispatch(declineMigration())}
+                disabled={migration.loading}
+              >
+                Não migrar
+              </button>
+              <button
+                type="button"
+                disabled={migration.loading}
+                onClick={() =>
+                  auth.user &&
+                  dispatch(
+                    migrateLegacyState({
+                      userId: auth.user.id,
+                      accountLabel: auth.user.email
+                    })
+                  )
+                }
+              >
+                {migration.loading
+                  ? 'Migrando...'
+                  : migration.error
+                  ? 'Tentar novamente'
+                  : 'Migrar dados'}
+              </button>
+            </MigrationActions>
+          </section>
+        </MigrationOverlay>
       )}
     </>
   )
