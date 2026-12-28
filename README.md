@@ -18,6 +18,9 @@ O dashboard permite consultar hábitos ativos e arquivados, navegar pelo calend�
 - Exclusão permanente de hábitos e suas conclusões.
 - Arquivamento e reativação de hábitos.
 - Paginação da lista, com cinco hábitos por página.
+- Pesquisa de hábitos por nome.
+- Filtros por ativos, concluídos hoje, pendentes hoje e arquivados.
+- Ordenação por data de criação, nome ou sequência atual.
 - Dados demonstrativos iniciais para apresentar o dashboard.
 
 ### Conclusões e histórico
@@ -43,6 +46,9 @@ O dashboard permite consultar hábitos ativos e arquivados, navegar pelo calend�
 
 ### Persistência e experiência
 
+- Notificações locais para hábitos pendentes no dia e conclusões registradas.
+- Contador de itens não lidos e opção para marcar todas como lidas.
+- Configuração do nome do usuário no menu superior.
 - Estado salvo automaticamente no `localStorage`.
 - Validação dos dados carregados do armazenamento local.
 - Interface responsiva baseada no layout desktop e mobile.
@@ -124,14 +130,15 @@ Os componentes usam a convenção de pasta própria com `index.tsx` e `styles.ts
 
 ## Arquitetura de estado
 
-O Redux Toolkit mantém os dados em quatro partes:
+O Redux Toolkit mantém os dados em seis partes:
 
 | Estado | Responsabilidade |
 | --- | --- |
 | `habits` | Hábitos cadastrados, edição, arquivamento e exclusão |
 | `completions` | Conclusões associadas a um hábito e a uma data |
 | `filters` | Pesquisa, filtro selecionado e ordenação visual dos hábitos |
-| `notifications` | Estado reservado para notificações |
+| `notifications` | Histórico de conclusões e estado de leitura das notificações |
+| `profile` | Nome configurado pelo usuário |
 
 Store tipada:
 
@@ -212,6 +219,9 @@ Há testes unitários e de componentes cobrindo:
 - cálculo de sequência atual e melhor sequência;
 - métricas diárias, semanais e do calendário;
 - persistência e validação do estado;
+- pesquisa, filtros e ordenação dos hábitos;
+- notificações e estado de leitura;
+- atualização do nome do perfil;
 - navegação e seleção no calendário;
 - listagem, arquivamento, paginação e conclusões dos hábitos.
 
@@ -237,8 +247,10 @@ npm test
 - [x] Frequência semanal em gráfico.
 - [x] Paginação da lista de hábitos.
 - [x] Pesquisa e filtros de hábitos.
-- [ ] Notificações no menu superior.
-- [ ] Responsividade completa em todos os tamanhos.
+- [x] Ordenação por nome, data de criação e sequência.
+- [x] Notificações no menu superior.
+- [x] Configuração do nome do usuário.
+- [x] Responsividade completa em todos os tamanhos.
 - [ ] Integração com API ou banco de dados.
 - [ ] Sistema de usuário e autenticação.
 
