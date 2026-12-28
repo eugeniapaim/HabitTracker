@@ -8,6 +8,9 @@ const completionsSlice = createSlice({
   name: 'completions',
   initialState,
   reducers: {
+    replaceCompletions: (state, action: PayloadAction<HabitCompletion[]>) =>
+      action.payload,
+    clearCompletions: () => [],
     toggleHabitCompletion: (
       state,
       action: PayloadAction<{
@@ -39,5 +42,6 @@ const completionsSlice = createSlice({
   }
 })
 
-export const { toggleHabitCompletion } = completionsSlice.actions
+export const { replaceCompletions, clearCompletions, toggleHabitCompletion } =
+  completionsSlice.actions
 export default completionsSlice.reducer

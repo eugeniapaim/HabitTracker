@@ -5,6 +5,7 @@ import habitsReducer from './slices/habitsSlice'
 import notificationsReducer from './slices/notificationsSlice'
 import profileReducer from './slices/profileSlice'
 import authReducer, { initialAuthState } from './slices/authSlice'
+import supabaseDataReducer from './supabaseDataSlice'
 import { demoHabits } from './demoData'
 import {
   PersistedState,
@@ -14,6 +15,7 @@ import {
 
 const reducer = {
   auth: authReducer,
+  supabaseData: supabaseDataReducer,
   habits: habitsReducer,
   completions: completionsReducer,
   filters: filtersReducer,
@@ -33,8 +35,8 @@ const initialState: PersistedState = {
   profile: { name: 'Rafael' }
 }
 
-export const createAppStore = (storage: Storage = window.localStorage) => {
-  const persistedState = readPersistedState(storage)
+export const createAppStore = (storage?: Storage) => {
+  const persistedState = storage ? readPersistedState(storage) : undefined
   const appStore = configureStore({
     reducer,
     preloadedState: {
@@ -43,12 +45,13 @@ export const createAppStore = (storage: Storage = window.localStorage) => {
     }
   })
 
-  appStore.subscribe(() => {
-    writePersistedState(appStore.getState(), storage)
-  })
-
-  if (persistedState === undefined) {
-    writePersistedState(appStore.getState(), storage)
+  if (storage) {
+    appStore.subscribe(() => {
+      writePersistedState(appStore.getState(), storage)
+    })
+    if (persistedState === undefined) {
+      writePersistedState(appStore.getState(), storage)
+    }
   }
 
   return appStore

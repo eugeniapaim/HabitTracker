@@ -10,6 +10,7 @@ jest.mock('./lib/supabase', () => ({
       onAuthStateChange: jest.fn(() => ({
         data: { subscription: { unsubscribe: jest.fn() } }
       }))
-    }
+    },
+    from: jest.fn()
   }
 }))

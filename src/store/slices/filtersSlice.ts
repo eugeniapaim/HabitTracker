@@ -24,6 +24,13 @@ const filtersSlice = createSlice({
   name: 'filters',
   initialState,
   reducers: {
+    replaceFilters: (state, action: PayloadAction<FiltersState>) =>
+      action.payload,
+    clearFilters: () => ({
+      searchQuery: '',
+      habitFilter: 'active',
+      habitSort: 'createdAt'
+    }),
     setSearchQuery: (state, action: PayloadAction<string>) => {
       state.searchQuery = action.payload
     },
@@ -36,7 +43,12 @@ const filtersSlice = createSlice({
   }
 })
 
-export const { setSearchQuery, setHabitFilter, setHabitSort } =
-  filtersSlice.actions
+export const {
+  replaceFilters,
+  clearFilters,
+  setSearchQuery,
+  setHabitFilter,
+  setHabitSort
+} = filtersSlice.actions
 
 export default filtersSlice.reducer

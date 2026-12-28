@@ -12,6 +12,8 @@ const habitsSlice = createSlice({
   name: 'habits',
   initialState,
   reducers: {
+    replaceHabits: (state, action: PayloadAction<Habit[]>) => action.payload,
+    clearHabits: () => [],
     addHabit: (state, action: PayloadAction<Habit>) => {
       state.push(action.payload)
     },
@@ -38,6 +40,8 @@ const habitsSlice = createSlice({
 })
 
 export const {
+  replaceHabits,
+  clearHabits,
   addHabit,
   editHabit,
   deleteHabit,

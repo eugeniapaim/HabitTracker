@@ -16,6 +16,9 @@ const notificationsSlice = createSlice({
   name: 'notifications',
   initialState,
   reducers: {
+    replaceNotifications: (state, action: PayloadAction<NotificationsState>) =>
+      action.payload,
+    clearNotifications: () => initialState,
     markNotificationRead: (state, action: PayloadAction<string>) => {
       if (!state.readIds.includes(action.payload)) {
         state.readIds.push(action.payload)
@@ -53,6 +56,10 @@ const notificationsSlice = createSlice({
   }
 })
 
-export const { markNotificationRead, markNotificationsRead } =
-  notificationsSlice.actions
+export const {
+  replaceNotifications,
+  clearNotifications,
+  markNotificationRead,
+  markNotificationsRead
+} = notificationsSlice.actions
 export default notificationsSlice.reducer
