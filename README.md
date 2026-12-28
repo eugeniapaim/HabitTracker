@@ -212,6 +212,8 @@ habit-tracker:redux-state:v1
 
 O módulo `persistence.ts` valida o formato dos dados lidos. Caso o JSON ou o formato interno seja inválido, uma exceção é lançada com uma mensagem específica em português.
 
+Para criar o banco no Supabase, consulte [BANCO_DE_DADOS.md](BANCO_DE_DADOS.md). O documento inclui o esquema SQL, Auth, RLS, dados demonstrativos, migracao do `localStorage`, integracao com React e os passos de instalacao no Windows.
+
 ## Testes
 
 Há testes unitários e de componentes cobrindo:
