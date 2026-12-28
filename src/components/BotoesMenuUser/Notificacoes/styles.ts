@@ -90,7 +90,9 @@ export const PanelHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebe8f4;
 `
 
 export const MarkAll = styled.button`
@@ -102,10 +104,17 @@ export const MarkAll = styled.button`
 `
 
 export const SectionTitle = styled.h3`
-  margin: 12px 0 8px;
+  margin: 0;
+  padding: 12px 0 8px;
   color: #777384;
   font-size: 12px;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  &:not(:first-of-type) {
+    margin-top: 12px;
+    border-top: 1px solid #ebe8f4;
+  }
 `
 
 export const Item = styled.button<{ $unread: boolean }>`
