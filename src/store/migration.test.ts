@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import { createAppStore } from './index'
 import {
+  declineMigration,
   getMigrationMapKey,
   inspectLegacyMigration,
   migrateLegacyState
@@ -131,6 +132,16 @@ describe('legacy localStorage migration', () => {
     )
 
     expect(appStore.getState().migration.open).toBe(false)
+  })
+
+  it('keeps localStorage when migration is declined', () => {
+    writePersistedState(createLegacyState())
+    const appStore = createAppStore()
+
+    appStore.dispatch(declineMigration())
+
+    expect(appStore.getState().migration.open).toBe(false)
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull()
   })
 
   it('keeps localStorage and mapping when migration fails', async () => {

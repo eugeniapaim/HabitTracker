@@ -1,58 +1,14 @@
 # Habit Tracker
 
-Aplicação web para cadastro e acompanhamento de hábitos. O usuário pode definir a frequência semanal de cada hábito, registrar conclusões por data e acompanhar indicadores de progresso no dashboard.
+Aplicacao web para cadastro e acompanhamento de habitos. O projeto usa React,
+TypeScript, Redux Toolkit e Supabase para autenticacao e persistencia.
 
-O projeto está em desenvolvimento ativo e já conta com uma interface funcional, estado global, persistência local e regras de cálculo para métricas e sequências.
+## Visao geral
 
-## Visão geral
-
-O dashboard permite consultar hábitos ativos e arquivados, navegar pelo calendário, selecionar datas anteriores e registrar ou remover conclusões. Os dados permanecem disponíveis entre sessões por meio do `localStorage`.
-
-## Funcionalidades implementadas
-
-### Gestão de hábitos
-
-- Cadastro de hábitos com nome, descrição, cor e dias da semana.
-- Frequência semanal com seleção individual de dias.
-- Edição dos dados de um hábito.
-- Exclusão permanente de hábitos e suas conclusões.
-- Arquivamento e reativação de hábitos.
-- Paginação da lista, com cinco hábitos por página.
-- Pesquisa de hábitos por nome.
-- Filtros por ativos, concluídos hoje, pendentes hoje e arquivados.
-- Ordenação por data de criação, nome ou sequência atual.
-- Dados demonstrativos iniciais para apresentar o dashboard.
-
-### Conclusões e histórico
-
-- Marcação e desmarcação de conclusões por dia.
-- Navegação entre meses no calendário.
-- Seleção de uma data para visualizar os hábitos daquele dia.
-- Visualização dos hábitos previstos em datas passadas.
-- Cálculo das conclusões considerando a data de criação e a frequência do hábito.
-- Correção de conclusões ao trocar de mês ou consultar datas históricas.
-
-### Métricas e dashboard
-
-- Percentual de conclusão do dia atual.
-- Média diária de conclusão da semana.
-- Percentual da semana atual.
-- Percentual da semana anterior.
-- Frequência semanal em gráfico de barras.
-- Sequência atual de cada hábito.
-- Melhor sequência histórica de cada hábito.
-- Destaque dos três melhores hábitos ativos no bloco de sequência.
-- Identificação visual das conclusões no calendário.
-
-### Persistência e experiência
-
-- Notificações locais para hábitos pendentes no dia e conclusões registradas.
-- Contador de itens não lidos e opção para marcar todas como lidas.
-- Configuração do nome do usuário no menu superior.
-- Estado salvo automaticamente no `localStorage`.
-- Validação dos dados carregados do armazenamento local.
-- Interface responsiva baseada no layout desktop e mobile.
-- Controles acessíveis com rótulos, estados de seleção e fechamento de diálogos por `Escape`.
+O dashboard permite cadastrar, editar, arquivar, reativar e excluir habitos,
+navegar pelo calendario, selecionar datas anteriores e registrar ou remover
+conclusoes. O estado do Redux representa a interface e os dados sao carregados
+e gravados no Supabase.
 
 ## Tecnologias
 
@@ -61,213 +17,254 @@ O dashboard permite consultar hábitos ativos e arquivados, navegar pelo calend�
 | Interface | React 18 |
 | Linguagem | TypeScript |
 | Estado global | Redux Toolkit |
-| Integração React + Redux | React Redux |
+| Integracao React + Redux | React Redux |
 | Estilos | styled-components |
-| Ícones | Lucide React |
-| Inicialização | Create React App |
+| Banco e API | Supabase PostgreSQL |
+| Autenticacao | Supabase Auth com e-mail e senha |
+| Inicializacao | Create React App |
 | Testes | Jest + React Testing Library |
-| Persistência | localStorage |
 
-## Como executar
+## Funcionalidades
 
-### Pré-requisitos
+- Cadastro e login com e-mail e senha.
+- Confirmacao por e-mail tratada pela interface.
+- Sessao restaurada ao recarregar a pagina.
+- Logout que limpa os dados Redux do usuario atual.
+- CRUD de habitos com nome, descricao, cor e dias da semana.
+- Arquivamento com `archived_at` e reativacao com `archived_at = null`.
+- Conclusoes por data local no formato `YYYY-MM-DD`.
+- Pagina de conclusoes historicas para registrar dias esquecidos.
+- Datas futuras bloqueadas no calendario.
+- Conclusoes anteriores ao `createdAt` contando nas metricas e sequencias
+  somente quando forem marcadas.
+- Metricas de conclusao diaria e semanal.
+- Sequencia atual e melhor sequencia.
+- Frequencia semanal no grafico.
+- Pesquisa com debounce, filtros e ordenacao.
+- Notificacoes, perfil e preferencias persistidos no Supabase.
+- Paginacao das consultas de conclusoes e notificacoes.
+- Migracao opcional dos dados antigos de `localStorage`.
+- Layout responsivo e controles acessiveis.
 
-- Node.js em versão LTS
-- npm
+## Configuracao do ambiente
 
-### Instalação e execução
+Instale as dependencias:
 
 ```bash
 npm install
+```
+
+O projeto usa Create React App, portanto as variaveis publicas com prefixo
+`REACT_APP_` ficam em `.env.local`:
+
+```text
+REACT_APP_SUPABASE_URL=https://seu-projeto.supabase.co
+REACT_APP_SUPABASE_ANON_KEY=sb_publishable_sua_chave_publica
+```
+
+Use `.env.example` como referencia. `.env.local` nao deve ser commitado.
+Nunca use chave `service_role`, senha do banco ou outra chave secreta no
+frontend.
+
+Execute em desenvolvimento:
+
+```bash
 npm start
 ```
 
-A aplicação será aberta em `http://localhost:3000`.
+A aplicacao sera aberta em `http://localhost:3000`.
 
-### Comandos disponíveis
+Comandos:
 
 ```bash
-# executar os testes
-npm test
-
-# gerar a build de produção
+npm test -- --watchAll=false
 npm run build
 ```
+
+## Supabase
+
+O projeto usa as tabelas ja existentes no projeto Supabase:
+
+- `profiles`
+- `habits`
+- `habit_weekdays`
+- `habit_completions`
+- `notifications`
+- `preference_settings`
+
+O banco nao e criado nem alterado por esta aplicacao. Todas as operacoes
+dependem das politicas RLS configuradas no Supabase. Dados sao separados pelo
+`user_id` autenticado.
+
+Consulte [BANCO_DE_DADOS.md](BANCO_DE_DADOS.md) para o esquema e a documentacao
+de banco ja definida.
+
+### Autenticacao
+
+No cadastro:
+
+- o nome e enviado em `options.data.name`;
+- o signUp pode retornar sem sessao quando a confirmacao de e-mail esta ativa;
+- nesse caso a interface solicita que o usuario confira o e-mail;
+- a confirmacao e o login passam a usar a sessao autenticada.
+
+No painel do Supabase, configure:
+
+- provedor e-mail/senha ativo;
+- confirmacao de e-mail conforme a politica desejada;
+- Site URL apontando para o dominio publicado;
+- Redirect URLs permitidas para o dominio publicado, especialmente se houver
+  links de confirmacao ou reset de senha;
+- para desenvolvimento local, adicione `http://localhost:3000` nas URLs permitidas.
+
+## Persistencia e estado
+
+O Redux fica como estado da interface. Os principais estados sao:
+
+| Estado | Responsabilidade |
+| --- | --- |
+| `auth` | Sessao e feedback de autenticacao |
+| `habits` | Habitos visiveis |
+| `completions` | Conclusoes associadas a habitos e datas |
+| `filters` | Pesquisa, filtro e ordenacao |
+| `notifications` | Historico e estado de leitura |
+| `profile` | Nome exibido no dashboard |
+| `supabaseData` | Carregamento e erro da carga inicial |
+| `writes` | Estado e erros das gravacoes |
+| `migration` | Confirmacao e progresso da migracao |
+
+Consultas paginadas sao usadas para conclusoes e notificacoes. O cliente nao
+grava dados do Redux inteiro em uma unica chave no banco.
+
+Datas locais sao convertidas com `getLocalDateKey()` e enviadas como
+`YYYY-MM-DD`, sem `toISOString()`.
+
+## Migracao do localStorage
+
+A chave legada continua reconhecida:
+
+```text
+habit-tracker:redux-state:v1
+```
+
+Depois do login:
+
+1. a aplicacao valida o JSON salvo;
+2. mostra confirmacao com a quantidade de habitos e a conta selecionada;
+3. salva um mapeamento separado por usuario;
+4. reutiliza UUIDs existentes e faz upsert para evitar duplicidades;
+5. preserva `createdAt`, conclusoes e status;
+6. nao migra os habitos demonstrativos que nao foram alterados ou concluidos;
+7. migra perfil, preferencias e notificacoes sem sobrescrever dados mais novos;
+8. somente remove a chave antiga apos confirmar a carga no Supabase.
+
+Se o usuario recusar ou houver falha, os dados antigos permanecem no
+`localStorage` e podem ser tentados novamente.
+
+## Regras historicas
+
+Em uma data passada:
+
+- habitos ativos previstos naquele dia da semana continuam visiveis;
+- o `createdAt` nao impede a visualizacao de habitos em dias anteriores;
+- dias anteriores ao cadastro sem marcacao nao contam como falha;
+- um dia marcado conta como previsto e concluido;
+- habitos arquivados nao aparecem na visualizacao historica;
+- datas futuras nao podem ser selecionadas.
 
 ## Estrutura do projeto
 
 ```text
 src/
 ├── components/
-│   ├── BotoesMenuUser/
-│   ├── Dashboard/
-│   │   ├── Calendario/
-│   │   ├── Conclusao/
-│   │   ├── FrequenciaSemanal/
-│   │   ├── Saudacao/
-│   │   ├── SequenciaHabitos/
-│   │   └── TodosHabitos/
-│   ├── HabitForm/
-│   └── IconesMenu/
 ├── container/
-│   ├── BarraLateral/
-│   └── MenuSup/
+├── lib/
+│   └── supabase.ts
 ├── models/
 ├── pages/
-│   └── Dashboard/
 ├── store/
 │   ├── slices/
-│   ├── dashboardMetrics.ts
+│   ├── migration.ts
+│   ├── supabaseDataSlice.ts
+│   ├── supabaseWritesSlice.ts
 │   ├── persistence.ts
+│   ├── dashboardMetrics.ts
 │   ├── streaks.ts
 │   └── demoData.ts
-├── styles/
 ├── App.tsx
 └── index.tsx
 ```
 
-Os componentes usam a convenção de pasta própria com `index.tsx` e `styles.ts`. As áreas maiores da interface ficam em `container/` e `pages/`, enquanto componentes reutilizáveis ficam em `components/`.
-
-## Arquitetura de estado
-
-O Redux Toolkit mantém os dados em seis partes:
-
-| Estado | Responsabilidade |
-| --- | --- |
-| `habits` | Hábitos cadastrados, edição, arquivamento e exclusão |
-| `completions` | Conclusões associadas a um hábito e a uma data |
-| `filters` | Pesquisa, filtro selecionado e ordenação visual dos hábitos |
-| `notifications` | Histórico de conclusões e estado de leitura das notificações |
-| `profile` | Nome configurado pelo usuário |
-
-Store tipada:
-
-- `useAppDispatch` fornece dispatch com tipagem.
-- `useAppSelector` permite selecionar dados tipados do estado.
-
-Ao excluir um hábito, suas conclusões são removidas automaticamente por meio de um `extraReducer`.
-
-## Modelos principais
-
-```ts
-type Weekday =
-  | 'monday'
-  | 'tuesday'
-  | 'wednesday'
-  | 'thursday'
-  | 'friday'
-  | 'saturday'
-  | 'sunday'
-
-interface Habit {
-  id: string
-  name: string
-  description?: string
-  color: string
-  daysOfWeek: Weekday[]
-  createdAt: string
-  status: 'active' | 'archived'
-}
-
-interface HabitCompletion {
-  id: string
-  habitId: string
-  date: string
-}
-```
-
-## Regras de cálculo
-
-### Frequência
-
-Um hábito só conta como previsto em uma data quando:
-
-- a data não é anterior à criação do hábito;
-- o dia da semana está incluído em `daysOfWeek`;
-- o hábito está ativo, exceto em consultas históricas que precisam considerar arquivamentos e conclusões anteriores.
-
-### Conclusão diária
-
-O percentual diário é calculado por:
-
-```text
-hábitos concluídos / hábitos previstos no dia
-```
-
-Ao selecionar uma data passada no calendário, hábitos ativos previstos naquele
-dia da semana aparecem mesmo antes do `createdAt`. Sem uma conclusão, esses
-dias anteriores a criação não são contabilizados como falha. Uma conclusão
-registrada nessa data passa a contar como prevista e concluída nas métricas,
-frequência semanal e sequências. Datas futuras não podem ser selecionadas.
-
-### Sequência atual
-
-Os dias fora da frequência são ignorados. Quando o dia atual é previsto e ainda não foi concluído, ele não quebra a sequência anterior. A sequência termina no primeiro dia previsto sem conclusão.
-
-### Melhor sequência
-
-A melhor sequência percorre todos os dias previstos desde a criação do hábito até a data de referência e mantém o maior bloco consecutivo concluído.
-
-## Persistência
-
-O estado persistido utiliza a chave:
-
-```text
-habit-tracker:redux-state:v1
-```
-
-O módulo `persistence.ts` valida o formato dos dados lidos. Caso o JSON ou o formato interno seja inválido, uma exceção é lançada com uma mensagem específica em português.
-
-Para criar o banco no Supabase, consulte [BANCO_DE_DADOS.md](BANCO_DE_DADOS.md). O documento inclui o esquema SQL, Auth, RLS, dados demonstrativos, migracao do `localStorage`, integracao com React e os passos de instalacao no Windows.
-
 ## Testes
 
-Há testes unitários e de componentes cobrindo:
+A suite cobre autenticacao com mock, carga paginada, gravacoes, migracao,
+persistencia legada, calculo de sequencias, metricas, seletores, calendario,
+filtros, notificacoes e componentes.
 
-- cálculo de sequência atual e melhor sequência;
-- métricas diárias, semanais e do calendário;
-- persistência e validação do estado;
-- pesquisa, filtros e ordenação dos hábitos;
-- notificações e estado de leitura;
-- atualização do nome do perfil;
-- navegação e seleção no calendário;
-- listagem, arquivamento, paginação e conclusões dos hábitos.
-
-Para executar:
+Execute todos:
 
 ```bash
-npm test
+npm test -- --watchAll=false
 ```
+
+## Publicacao
+
+Antes de publicar, configure:
+
+1. Projeto Supabase com as tabelas e RLS ja existentes.
+2. Autenticacao por e-mail/senha habilitada no Supabase.
+3. Confirmacao de e-mail e politicas de cadastro conforme o ambiente.
+4. Variavel `REACT_APP_SUPABASE_URL` no provedor de hospedagem.
+5. Variavel `REACT_APP_SUPABASE_ANON_KEY` no provedor de hospedagem.
+6. Chave publicada no frontend apenas; nunca adicionar `service_role`.
+7. Site URL e Redirect URLs do Supabase apontando para o dominio definitivo.
+8. Se usar dominio local temporario, adicionar a URL em Redirect URLs.
+9. Build de producao:
+
+```bash
+npm run build
+```
+
+Publique o conteudo da pasta `build/`. Como o aplicativo usa Create React App
+com rotas em uma unica pagina, configure o servidor de arquivos estaticos para
+encaminhar rotas desconhecidas ao `index.html`. Esta etapa de configuracao nao
+faz merge nem deploy automaticamente.
+
+### Checklist final
+
+- sem chave secreta no frontend;
+- `.env.local` ignorado pelo Git;
+- `.env.example` sem credenciais reais;
+- Supabase apontando para o projeto correto;
+- RLS ativa e testada com dois usuarios;
+- confirmacao de e-mail testada;
+- migração opcional testada antes da remocao do legado;
+- suite e build executadas.
 
 ## Roadmap
 
-- [x] Estrutura base e navegação.
-- [x] Layout do dashboard.
-- [x] Store Redux Toolkit.
-- [x] Redux persistido no `localStorage`.
-- [x] Cadastro de hábitos.
-- [x] Frequência semanal.
-- [x] Edição, exclusão, arquivamento e reativação.
-- [x] Marcação de conclusões.
-- [x] Calendário com navegação e histórico.
-- [x] Sequência atual e melhor sequência.
-- [x] Percentuais diário e semanal.
-- [x] Frequência semanal em gráfico.
-- [x] Paginação da lista de hábitos.
-- [x] Pesquisa e filtros de hábitos.
-- [x] Ordenação por nome, data de criação e sequência.
-- [x] Notificações no menu superior.
-- [x] Configuração do nome do usuário.
-- [x] Responsividade completa em todos os tamanhos.
-- [ ] Integração com API ou banco de dados.
-- [ ] Sistema de usuário e autenticação.
+- [x] Estrutura base e navegacao.
+- [x] Layout desktop e mobile.
+- [x] Redux Toolkit.
+- [x] Modelos e regras de calculo.
+- [x] Cadastro, edicao, exclusao, arquivamento e reativacao.
+- [x] Calendario com historico e datas futuras bloqueadas.
+- [x] Conclusoes historicas antes do `createdAt`.
+- [x] Sequencias e metricas.
+- [x] Pesquisa, filtros e ordenacao.
+- [x] Supabase Auth.
+- [x] Persistencia de habitos e dados relacionados no Supabase.
+- [x] Carga paginada e limpeza por usuario.
+- [x] Migracao confirmada do `localStorage`.
+- [x] Testes de autenticacao, API, UI e migracao.
+- [x] Responsividade.
 
 ## Design
 
-O protótipo contempla versões desktop e mobile do dashboard, com barra lateral, calendário, lista de hábitos, sequência, frequência semanal e conclusão.
+O prototipo contempla desktop e mobile do dashboard.
 
-[Abrir protótipo no Figma](https://www.figma.com/design/mDAsrUjGzbVQjSej4WAb1R)
+[Abrir prototipo no Figma](https://www.figma.com/design/mDAsrUjGzbVQjSej4WAb1R)
 
-## Licença
+## Licenca
 
-Licença ainda a ser definida. Sugestão para uso aberto: MIT.
+Licenca ainda a ser definida.
