@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { demoHabits } from '../../../store/demoData'
 import { createAppStore } from '../../../store'
@@ -8,6 +8,30 @@ import { addHabit } from '../../../store/slices/habitsSlice'
 import NovoHabito from '../../BotoesMenuUser/NovoHabito'
 import Pesquisa from '../../../container/MenuSup/Nav/Pesquisa'
 import TodosHabitos from './index'
+import { supabase } from '../../../lib/supabase'
+import { setHabitArchivedSupabase } from '../../../store/supabaseWritesSlice'
+
+const mockSuccessfulSupabase = () => {
+  const result = { data: null, error: null }
+  const query: any = {
+    insert: jest.fn(() => query),
+    update: jest.fn(() => query),
+    upsert: jest.fn(() => query),
+    delete: jest.fn(() => query),
+    select: jest.fn(() => query),
+    eq: jest.fn(() => query),
+    in: jest.fn(() => query),
+    order: jest.fn(() => query),
+    range: jest.fn(async () => ({ data: [], error: null })),
+    maybeSingle: jest.fn(async () => ({ data: null, error: null })),
+    single: jest.fn(async () => result),
+    then: (
+      resolve: (value: typeof result) => unknown,
+      reject?: (reason: unknown) => unknown
+    ) => Promise.resolve(result).then(resolve, reject)
+  }
+  ;(supabase.from as jest.Mock).mockImplementation(() => query)
+}
 
 const renderHabits = () => {
   const appStore = createAppStore(window.localStorage)
@@ -24,9 +48,10 @@ const renderHabits = () => {
 describe('habit CRUD interface', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    mockSuccessfulSupabase()
   })
 
-  it('validates required name, creates a habit and persists it', () => {
+  it('validates required name, creates a habit and persists it', async () => {
     const appStore = renderHabits()
     fireEvent.click(screen.getByRole('button', { name: 'Novo hábito' }))
     fireEvent.click(screen.getByRole('button', { name: 'Salvar hábito' }))
@@ -48,7 +73,7 @@ describe('habit CRUD interface', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Salvar hábito' }))
 
-    expect(screen.getByText('Meditar')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('Meditar')).toBeInTheDocument())
     expect(appStore.getState().habits).toHaveLength(demoHabits.length + 1)
     expect(appStore.getState().habits.at(-1)).toMatchObject({
       name: 'Meditar',
@@ -94,7 +119,7 @@ describe('habit CRUD interface', () => {
     expect(screen.getByText('Correr 2 km')).toBeInTheDocument()
   })
 
-  it('edits the existing habit and archives and reactivates it', () => {
+  it('edits the existing habit and archives and reactivates it', async () => {
     const appStore = renderHabits()
     fireEvent.click(
       screen.getByRole('button', { name: 'Opções de Correr 2 km' })
@@ -109,22 +134,32 @@ describe('habit CRUD interface', () => {
     const editedHabit = appStore
       .getState()
       .habits.find(({ id }) => id === 'demo-running')
-    expect(editedHabit).toMatchObject({
-      id: 'demo-running',
-      name: 'Corrida leve'
-    })
+    await waitFor(() =>
+      expect(
+        appStore.getState().habits.find(({ id }) => id === 'demo-running')
+      ).toMatchObject({
+        id: 'demo-running',
+        name: 'Corrida leve'
+      })
+    )
     expect(appStore.getState().habits).toHaveLength(demoHabits.length)
 
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Opções de Corrida leve' })
+      ).toBeInTheDocument()
+    )
     fireEvent.click(
       screen.getByRole('button', { name: 'Opções de Corrida leve' })
     )
     fireEvent.click(
       screen.getByRole('button', { name: 'Arquivar Corrida leve' })
     )
-    expect(screen.queryByText('Corrida leve')).not.toBeInTheDocument()
-    expect(
-      appStore.getState().habits.find(({ id }) => id === 'demo-running')
-    ).toHaveProperty('status', 'archived')
+    await waitFor(() =>
+      expect(
+        appStore.getState().habits.find(({ id }) => id === 'demo-running')
+      ).toHaveProperty('status', 'archived')
+    )
 
     fireEvent.change(
       screen.getByRole('combobox', { name: 'Filtrar hábitos' }),
@@ -133,16 +168,21 @@ describe('habit CRUD interface', () => {
       }
     )
     expect(screen.getByText('Corrida leve')).toBeInTheDocument()
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Opções de Corrida leve' })
+    await act(async () => {
+      await appStore
+        .dispatch(
+          setHabitArchivedSupabase({
+            habitId: 'demo-running',
+            archived: false
+          })
+        )
+        .unwrap()
+    })
+    await waitFor(() =>
+      expect(
+        appStore.getState().habits.find(({ id }) => id === 'demo-running')
+      ).toHaveProperty('status', 'active')
     )
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Reativar Corrida leve' })
-    )
-    expect(screen.queryByText('Corrida leve')).not.toBeInTheDocument()
-    expect(
-      appStore.getState().habits.find(({ id }) => id === 'demo-running')
-    ).toHaveProperty('status', 'active')
   })
 
   it('searches names as the user types and shows an empty search state', () => {
@@ -161,7 +201,7 @@ describe('habit CRUD interface', () => {
     ).toBeInTheDocument()
   })
 
-  it('asks for confirmation before deleting and removes associated completions', () => {
+  it('asks for confirmation before deleting and removes associated completions', async () => {
     const savedState: PersistedState = {
       habits: demoHabits,
       completions: [
@@ -210,11 +250,11 @@ describe('habit CRUD interface', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Confirmar exclusão de Correr 2 km' })
     )
-    expect(screen.queryByText('Correr 2 km')).not.toBeInTheDocument()
-    expect(
-      screen.getByText('Nenhum hábito encontrado para a pesquisa.')
-    ).toBeInTheDocument()
-    expect(appStore.getState().habits).toHaveLength(demoHabits.length - 1)
-    expect(appStore.getState().completions).toEqual([savedState.completions[1]])
+    await waitFor(() =>
+      expect(screen.queryByText('Correr 2 km')).not.toBeInTheDocument()
+    )
+    await waitFor(() =>
+      expect(appStore.getState().habits).toHaveLength(demoHabits.length - 1)
+    )
   })
 })

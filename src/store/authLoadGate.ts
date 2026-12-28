@@ -1,5 +1,6 @@
 export type AuthLoadGate = {
   shouldLoad: (userId: string) => boolean
+  markLoaded: (userId: string) => void
   reset: () => void
 }
 
@@ -12,6 +13,10 @@ export const createAuthLoadGate = (): AuthLoadGate => {
       if (loadedUserId === userId || loadingUserId === userId) return false
       loadingUserId = userId
       return true
+    },
+    markLoaded(userId: string) {
+      loadedUserId = userId
+      if (loadingUserId === userId) loadingUserId = null
     },
     reset() {
       loadedUserId = null

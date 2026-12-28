@@ -1,11 +1,40 @@
-import { ChangeEvent } from 'react'
+import { ChangeEvent, useEffect, useRef } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import { setSearchQuery } from '../../../../store/slices/filtersSlice'
 import { WrapperPesquisa, IconeLupa, InputPesquisa } from './styles'
+import { savePreferencesSupabase } from '../../../../store/supabaseWritesSlice'
 
 const Pesquisa = () => {
   const dispatch = useAppDispatch()
   const searchQuery = useAppSelector((state) => state.filters.searchQuery ?? '')
+  const habitFilter = useAppSelector(
+    (state) => state.filters.habitFilter ?? 'active'
+  )
+  const habitSort = useAppSelector(
+    (state) => state.filters.habitSort ?? 'createdAt'
+  )
+  const debounceRef = useRef<number>()
+
+  useEffect(
+    () => () => {
+      if (debounceRef.current) window.clearTimeout(debounceRef.current)
+    },
+    []
+  )
+
+  const handleSearch = (value: string) => {
+    dispatch(setSearchQuery(value))
+    if (debounceRef.current) window.clearTimeout(debounceRef.current)
+    debounceRef.current = window.setTimeout(() => {
+      dispatch(
+        savePreferencesSupabase({
+          searchQuery: value,
+          habitFilter,
+          habitSort
+        })
+      )
+    }, 400)
+  }
 
   return (
     <WrapperPesquisa>
@@ -32,7 +61,7 @@ const Pesquisa = () => {
         placeholder="Pesquisar..."
         value={searchQuery}
         onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          dispatch(setSearchQuery(event.target.value))
+          handleSearch(event.target.value)
         }
       />
     </WrapperPesquisa>

@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
-import { setUserName } from '../../../store/slices/profileSlice'
 import { signOut } from '../../../store/slices/authSlice'
+import { saveProfileSupabase } from '../../../store/supabaseWritesSlice'
 import * as S from './styles'
 
 type Props = {
@@ -34,10 +34,14 @@ const Avatar = ({ nome }: Props) => {
     }
   }, [])
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    dispatch(setUserName(draftName))
-    setOpen(false)
+    try {
+      await dispatch(saveProfileSupabase(draftName)).unwrap()
+      setOpen(false)
+    } catch {
+      // Keep the editor open and show the global database error.
+    }
   }
 
   return (

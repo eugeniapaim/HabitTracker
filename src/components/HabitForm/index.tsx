@@ -2,7 +2,10 @@ import { ChangeEvent, FormEvent, useState } from 'react'
 import { Habit } from '../../models/Habit'
 import { Weekday } from '../../models/Weekday'
 import { useAppDispatch } from '../../store/hooks'
-import { addHabit, editHabit } from '../../store/slices/habitsSlice'
+import {
+  createHabitSupabase,
+  editHabitSupabase
+} from '../../store/supabaseWritesSlice'
 import * as S from './styles'
 
 const weekDays: { value: Weekday; label: string }[] = [
@@ -20,6 +23,15 @@ interface HabitFormProps {
   onClose: () => void
 }
 
+const createUuid = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (character) => {
+        const random = Math.floor(Math.random() * 16)
+        const value = character === 'x' ? random : (random & 0x3) | 0x8
+        return value.toString(16)
+      })
+
 const HabitForm = ({ habit, onClose }: HabitFormProps) => {
   const dispatch = useAppDispatch()
   const [name, setName] = useState(habit?.name ?? '')
@@ -29,6 +41,8 @@ const HabitForm = ({ habit, onClose }: HabitFormProps) => {
     habit?.daysOfWeek ?? []
   )
   const [nameError, setNameError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   const toggleDay = (day: Weekday) => {
     setDaysOfWeek((selectedDays) =>
@@ -38,7 +52,7 @@ const HabitForm = ({ habit, onClose }: HabitFormProps) => {
     )
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmedName = name.trim()
     if (!trimmedName) {
@@ -47,9 +61,7 @@ const HabitForm = ({ habit, onClose }: HabitFormProps) => {
     }
 
     const editableHabit = {
-      id:
-        habit?.id ??
-        `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+      id: habit?.id ?? createUuid(),
       name: trimmedName,
       description: description.trim() || undefined,
       color,
@@ -58,18 +70,28 @@ const HabitForm = ({ habit, onClose }: HabitFormProps) => {
         .filter((day) => daysOfWeek.includes(day))
     }
 
-    if (habit) {
-      dispatch(editHabit(editableHabit))
-    } else {
-      dispatch(
-        addHabit({
-          ...editableHabit,
-          createdAt: new Date().toISOString(),
-          status: 'active'
-        })
+    setSaving(true)
+    setSaveError('')
+    try {
+      if (habit) {
+        await dispatch(editHabitSupabase(editableHabit)).unwrap()
+      } else {
+        await dispatch(
+          createHabitSupabase({
+            ...editableHabit,
+            createdAt: new Date().toISOString(),
+            status: 'active'
+          })
+        ).unwrap()
+      }
+      onClose()
+    } catch (error) {
+      setSaveError(
+        typeof error === 'string' ? error : 'Não foi possível salvar o hábito.'
       )
+    } finally {
+      setSaving(false)
     }
-    onClose()
   }
 
   return (
@@ -147,11 +169,17 @@ const HabitForm = ({ habit, onClose }: HabitFormProps) => {
             </S.WeekdayGrid>
           </fieldset>
 
+          {saveError && (
+            <p role="alert" style={{ color: '#9e3527' }}>
+              {saveError}
+            </p>
+          )}
+
           <S.FormActions>
             <button type="button" onClick={onClose}>
               Cancelar
             </button>
-            <button type="submit">
+            <button type="submit" disabled={saving}>
               {habit ? 'Salvar alterações' : 'Salvar hábito'}
             </button>
           </S.FormActions>

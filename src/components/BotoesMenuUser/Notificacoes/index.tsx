@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import {
-  markNotificationRead,
-  markNotificationsRead
-} from '../../../store/slices/notificationsSlice'
+  markNotificationReadSupabase,
+  markNotificationsReadSupabase
+} from '../../../store/supabaseWritesSlice'
 import { getLocalDateKey, parseDateKey } from '../../../store/streaks'
 import { Weekday } from '../../../models/Weekday'
 import * as S from './styles'
@@ -70,7 +70,7 @@ const BotaoNotificacao = () => {
 
   const markAllRead = () => {
     dispatch(
-      markNotificationsRead([
+      markNotificationsReadSupabase([
         ...pending.map(({ id }) => id),
         ...notifications.items.map(({ id }) => id)
       ])
@@ -124,7 +124,9 @@ const BotaoNotificacao = () => {
                   <S.Item
                     key={item.id}
                     $unread={isUnread}
-                    onClick={() => dispatch(markNotificationRead(item.id))}
+                    onClick={() =>
+                      dispatch(markNotificationReadSupabase(item.id))
+                    }
                   >
                     <span>{item.habitName}</span>
                     <small>Conclua o hábito hoje</small>
@@ -143,7 +145,9 @@ const BotaoNotificacao = () => {
                   <S.Item
                     key={item.id}
                     $unread={!item.read}
-                    onClick={() => dispatch(markNotificationRead(item.id))}
+                    onClick={() =>
+                      dispatch(markNotificationReadSupabase(item.id))
+                    }
                   >
                     <span>{item.habitName}</span>
                     <small>

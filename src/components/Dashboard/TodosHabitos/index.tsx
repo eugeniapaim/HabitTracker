@@ -7,16 +7,10 @@ import {
 import { createPortal } from 'react-dom'
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import {
-  archiveHabit,
-  deleteHabit,
-  reactivateHabit
-} from '../../../store/slices/habitsSlice'
-import {
   setHabitFilter,
   setHabitSort
 } from '../../../store/slices/filtersSlice'
 import { selectVisibleHabits } from '../../../store/habitSelectors'
-import { toggleHabitCompletion } from '../../../store/slices/completionsSlice'
 import {
   calculateBestStreak,
   calculateCurrentStreak,
@@ -28,6 +22,12 @@ import { CompletionDate } from '../../../models/HabitCompletion'
 import { Weekday } from '../../../models/Weekday'
 import HabitForm from '../../HabitForm'
 import * as S from './styles'
+import {
+  deleteHabitSupabase,
+  setHabitArchivedSupabase,
+  toggleCompletionSupabase,
+  savePreferencesSupabase
+} from '../../../store/supabaseWritesSlice'
 
 const HABITS_PER_PAGE = 5
 
@@ -169,17 +169,21 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
             <select
               aria-label="Filtrar hábitos"
               value={habitFilter}
-              onChange={(event) =>
+              onChange={(event) => {
+                const value = event.target.value as
+                  | 'active'
+                  | 'completed-today'
+                  | 'pending-today'
+                  | 'archived'
+                dispatch(setHabitFilter(value))
                 dispatch(
-                  setHabitFilter(
-                    event.target.value as
-                      | 'active'
-                      | 'completed-today'
-                      | 'pending-today'
-                      | 'archived'
-                  )
+                  savePreferencesSupabase({
+                    searchQuery,
+                    habitFilter: value,
+                    habitSort
+                  })
                 )
-              }
+              }}
             >
               <option value="active">Todos os ativos</option>
               <option value="completed-today">Concluídos hoje</option>
@@ -191,13 +195,20 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
             <select
               aria-label="Ordenar hábitos"
               value={habitSort}
-              onChange={(event) =>
+              onChange={(event) => {
+                const value = event.target.value as
+                  | 'name'
+                  | 'createdAt'
+                  | 'streak'
+                dispatch(setHabitSort(value))
                 dispatch(
-                  setHabitSort(
-                    event.target.value as 'name' | 'createdAt' | 'streak'
-                  )
+                  savePreferencesSupabase({
+                    searchQuery,
+                    habitFilter,
+                    habitSort: value
+                  })
                 )
-              }
+              }}
             >
               <option value="createdAt">Data de criação</option>
               <option value="name">Nome</option>
@@ -222,11 +233,10 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
                 )}
                 onChange={() =>
                   dispatch(
-                    toggleHabitCompletion({
+                    toggleCompletionSupabase({
                       habitId: habit.id,
                       habitName: habit.name,
                       date: viewedDate,
-                      eventId: `${habit.id}-${viewedDate}-${Date.now()}`,
                       completed: !completions.some(
                         ({ habitId, date }) =>
                           habitId === habit.id && date === viewedDate
@@ -306,13 +316,18 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
                         aria-label={`${
                           habit.status === 'archived' ? 'Reativar' : 'Arquivar'
                         } ${habit.name}`}
-                        onClick={() => {
-                          dispatch(
-                            habit.status === 'archived'
-                              ? reactivateHabit(habit.id)
-                              : archiveHabit(habit.id)
-                          )
-                          setOpenHabitMenuId(undefined)
+                        onClick={async () => {
+                          try {
+                            await dispatch(
+                              setHabitArchivedSupabase({
+                                habitId: habit.id,
+                                archived: habit.status !== 'archived'
+                              })
+                            ).unwrap()
+                            setOpenHabitMenuId(undefined)
+                          } catch {
+                            setOpenHabitMenuId(undefined)
+                          }
                         }}
                       >
                         {habit.status === 'archived' ? 'Reativar' : 'Arquivar'}
@@ -404,9 +419,15 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
                 <S.DangerButton
                   type="button"
                   aria-label={`Confirmar exclusão de ${habitToDelete.name}`}
-                  onClick={() => {
-                    dispatch(deleteHabit(habitToDelete.id))
-                    setHabitToDelete(undefined)
+                  onClick={async () => {
+                    try {
+                      await dispatch(
+                        deleteHabitSupabase(habitToDelete.id)
+                      ).unwrap()
+                      setHabitToDelete(undefined)
+                    } catch {
+                      // Keep the dialog open so the database error can be handled.
+                    }
                   }}
                 >
                   Excluir hábito

@@ -12,6 +12,7 @@ import { setUserName } from './store/slices/profileSlice'
 import styled from 'styled-components'
 import { clearSupabaseData, loadSupabaseData } from './store/supabaseDataSlice'
 import { createAuthLoadGate } from './store/authLoadGate'
+import { clearWriteError } from './store/supabaseWritesSlice'
 
 const SLoading = styled.main`
   min-height: 100vh;
@@ -53,10 +54,37 @@ const SLoadError = styled.main`
   }
 `
 
+const WriteError = styled.div`
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(480px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 12px;
+  background: #9e3527;
+  color: #ffffff;
+  padding: 12px 14px;
+  box-shadow: 0 10px 28px rgba(31, 30, 38, 0.24);
+
+  button {
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+  }
+`
+
 function App() {
   const dispatch = useAppDispatch()
   const auth = useAppSelector((state) => state.auth)
   const authData = useAppSelector((state) => state.supabaseData)
+  const writeError = useAppSelector((state) => state.writes.error)
   const authLoadGate = useRef(createAuthLoadGate())
 
   useEffect(() => {
@@ -83,7 +111,15 @@ function App() {
     }
     if (!authLoadGate.current.shouldLoad(currentUser.id)) return
     dispatch(clearSupabaseData()).then(() => {
-      dispatch(loadSupabaseData({ id: currentUser.id, name: currentUser.name }))
+      dispatch(
+        loadSupabaseData({ id: currentUser.id, name: currentUser.name })
+      ).then((result) => {
+        if (loadSupabaseData.fulfilled.match(result)) {
+          authLoadGate.current.markLoaded(currentUser.id)
+        } else {
+          authLoadGate.current.reset()
+        }
+      })
     })
   }, [auth.loading, auth.user, dispatch])
 
@@ -143,16 +179,26 @@ function App() {
   }
 
   return (
-    <div className="App">
-      <GlobalStyle />
-      <Container>
-        <BarraLateral></BarraLateral>
-        <main>
-          <NavBar></NavBar>
-          <Dashboard />
-        </main>
-      </Container>
-    </div>
+    <>
+      <div className="App">
+        <GlobalStyle />
+        <Container>
+          <BarraLateral></BarraLateral>
+          <main>
+            <NavBar></NavBar>
+            <Dashboard />
+          </main>
+        </Container>
+      </div>
+      {writeError && (
+        <WriteError role="alert">
+          <span>{writeError}</span>
+          <button type="button" onClick={() => dispatch(clearWriteError())}>
+            Fechar
+          </button>
+        </WriteError>
+      )}
+    </>
   )
 }
 

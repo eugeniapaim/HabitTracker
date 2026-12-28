@@ -6,6 +6,7 @@ import notificationsReducer from './slices/notificationsSlice'
 import profileReducer from './slices/profileSlice'
 import authReducer, { initialAuthState } from './slices/authSlice'
 import supabaseDataReducer from './supabaseDataSlice'
+import supabaseWritesReducer from './supabaseWritesSlice'
 import { demoHabits } from './demoData'
 import {
   PersistedState,
@@ -16,6 +17,7 @@ import {
 const reducer = {
   auth: authReducer,
   supabaseData: supabaseDataReducer,
+  writes: supabaseWritesReducer,
   habits: habitsReducer,
   completions: completionsReducer,
   filters: filtersReducer,

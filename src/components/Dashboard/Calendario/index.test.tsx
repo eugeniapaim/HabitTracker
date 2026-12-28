@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { Provider } from 'react-redux'
 import { demoHabits } from '../../../store/demoData'
@@ -13,6 +13,29 @@ import Conclusao from '../Conclusao'
 import FrequenciaSemanal from '../FrequenciaSemanal'
 import TodosHabitos from '../TodosHabitos'
 import Calendario from './index'
+import { supabase } from '../../../lib/supabase'
+
+const mockSuccessfulSupabase = () => {
+  const result = { data: null, error: null }
+  const query: any = {
+    insert: jest.fn(() => query),
+    update: jest.fn(() => query),
+    upsert: jest.fn(() => query),
+    delete: jest.fn(() => query),
+    select: jest.fn(() => query),
+    eq: jest.fn(() => query),
+    in: jest.fn(() => query),
+    order: jest.fn(() => query),
+    range: jest.fn(async () => ({ data: [], error: null })),
+    maybeSingle: jest.fn(async () => ({ data: null, error: null })),
+    single: jest.fn(async () => result),
+    then: (
+      resolve: (value: typeof result) => unknown,
+      reject?: (reason: unknown) => unknown
+    ) => Promise.resolve(result).then(resolve, reject)
+  }
+  ;(supabase.from as jest.Mock).mockImplementation(() => query)
+}
 
 const savedState = (
   completions: PersistedState['completions']
@@ -47,6 +70,7 @@ const CalendarSelectionHarness = ({
 describe('activity calendar', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    mockSuccessfulSupabase()
   })
 
   it('shows the current month and navigates to adjacent months', () => {
@@ -190,7 +214,7 @@ describe('activity calendar', () => {
     ).toBeChecked()
   })
 
-  it('marks and unmarks a habit for the selected past date', () => {
+  it('marks and unmarks a habit for the selected past date', async () => {
     const dailyHabit: Habit = {
       ...demoHabits[0],
       id: 'daily-habit',
@@ -233,16 +257,19 @@ describe('activity calendar', () => {
     })
     expect(historicalCheckbox).not.toBeChecked()
     fireEvent.click(historicalCheckbox)
-    expect(historicalCheckbox).toBeChecked()
-    expect(appStore.getState().completions).toHaveLength(1)
+    await waitFor(() => expect(historicalCheckbox).toBeChecked())
+    await waitFor(() => expect(appStore.getState().completions).toHaveLength(1))
     expect(appStore.getState().completions[0].date).toBe(pastDate)
+    await act(async () => {
+      await Promise.resolve()
+    })
 
     fireEvent.click(historicalCheckbox)
-    expect(historicalCheckbox).not.toBeChecked()
-    expect(appStore.getState().completions).toHaveLength(0)
+    await waitFor(() => expect(historicalCheckbox).not.toBeChecked())
+    await waitFor(() => expect(appStore.getState().completions).toHaveLength(0))
   })
 
-  it('updates frequency for all days in the week selected in the calendar', () => {
+  it('updates frequency for all days in the week selected in the calendar', async () => {
     const dailyHabit: Habit = {
       ...demoHabits[0],
       id: 'daily-frequency-habit',
@@ -325,17 +352,22 @@ describe('activity calendar', () => {
         })
       ).toBeInTheDocument()
       fireEvent.click(habitCheckbox)
-      expect(frequencyDay()).toBeInTheDocument()
+      await waitFor(() => expect(frequencyDay()).toBeInTheDocument())
+      await act(async () => {
+        await Promise.resolve()
+      })
       fireEvent.click(habitCheckbox)
-      expect(
-        screen.getByRole('group', {
-          name: `${chartDateLabel}: 0 conclusões`
-        })
-      ).toBeInTheDocument()
+      await waitFor(() =>
+        expect(
+          screen.getByRole('group', {
+            name: `${chartDateLabel}: 0 conclusões`
+          })
+        ).toBeInTheDocument()
+      )
     }
   })
 
-  it('updates today when a habit is marked and unmarked', () => {
+  it('updates today when a habit is marked and unmarked', async () => {
     const weekdayNames = [
       'sunday',
       'monday',
@@ -369,7 +401,14 @@ describe('activity calendar', () => {
         name: 'Marcar Hábito de hoje como concluído hoje'
       })
     )
-    expect(screen.getByText('100%', { selector: 'strong' })).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.getByText('100%', { selector: 'strong' })
+      ).toBeInTheDocument()
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
     const todayLabel = new Date(
       `${getLocalDateKey()}T00:00:00`
     ).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
@@ -384,6 +423,8 @@ describe('activity calendar', () => {
         name: 'Marcar Hábito de hoje como concluído hoje'
       })
     )
-    expect(screen.getByText('0%', { selector: 'strong' })).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByText('0%', { selector: 'strong' })).toBeInTheDocument()
+    )
   })
 })
