@@ -8,6 +8,11 @@ export const Overlay = styled.div`
   place-items: center;
   padding: 20px;
   background: rgb(17 17 17 / 45%);
+
+  @media (max-width: 720px) {
+    align-items: end;
+    padding: 8px;
+  }
 `
 
 export const Dialog = styled.div`
@@ -17,6 +22,12 @@ export const Dialog = styled.div`
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 16px 48px rgb(0 0 0 / 18%);
+
+  @media (max-width: 720px) {
+    width: 100%;
+    max-height: calc(100vh - 16px);
+    border-radius: 18px;
+  }
 `
 
 export const Form = styled.form`
@@ -24,6 +35,11 @@ export const Form = styled.form`
   flex-direction: column;
   gap: 16px;
   padding: 24px;
+
+  @media (max-width: 720px) {
+    gap: 12px;
+    padding: 18px 16px;
+  }
 
   fieldset {
     min-width: 0;
@@ -99,6 +115,10 @@ export const WeekdayGrid = styled.div`
     gap: 8px;
     font-weight: 400;
   }
+
+  @media (max-width: 380px) {
+    grid-template-columns: 1fr;
+  }
 `
 
 export const ErrorMessage = styled.span`
@@ -126,5 +146,13 @@ export const FormActions = styled.div`
   button[type='submit'] {
     background: #101111;
     color: #fff;
+  }
+
+  @media (max-width: 380px) {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
   }
 `

@@ -5,6 +5,10 @@ export { CardHeading, RoundArrow } from '../sharedStyles'
 
 export const CalendarCard = styled(Card)`
   min-height: 260px;
+
+  @media (max-width: 720px) {
+    min-height: 250px;
+  }
 `
 
 export const MonthNavigation = styled.div`

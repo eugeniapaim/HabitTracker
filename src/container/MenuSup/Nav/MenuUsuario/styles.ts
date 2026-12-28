@@ -5,6 +5,10 @@ export const WrapperBotoes = styled.div`
   align-items: center;
   margin-right: 0;
   gap: 8px;
+
+  @media (max-width: 720px) {
+    display: none;
+  }
 `
 
 export const Botao = styled.div`

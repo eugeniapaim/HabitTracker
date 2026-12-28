@@ -8,6 +8,11 @@ export const StreakCard = styled(Card)`
   height: 300px;
   display: flex;
   flex-direction: column;
+
+  @media (max-width: 720px) {
+    height: auto;
+    min-height: 300px;
+  }
 `
 
 export const StreakContent = styled.div`
@@ -67,6 +72,10 @@ export const Bubbles = styled.div`
   bottom: 0;
   width: min(100%, 220px);
   transform: translateX(-50%);
+
+  @media (max-width: 380px) {
+    width: 180px;
+  }
 `
 
 export const Bubble = styled.div`

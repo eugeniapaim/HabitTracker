@@ -23,9 +23,21 @@ export const Container = styled.div`
   gap: clamp(16px, 1.875vw, 24px);
   border-radius: 24px;
 
+  main {
+    min-width: 0;
+  }
+
+  @media (max-width: 980px) {
+    width: 100%;
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding-right: 12px;
+  }
+
   @media (max-width: 720px) {
+    display: block;
+    width: 100%;
     padding: 8px;
-    gap: 16px;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
     border-radius: 0;
   }
 `

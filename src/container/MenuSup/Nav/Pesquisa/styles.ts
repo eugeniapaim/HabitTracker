@@ -10,6 +10,10 @@ export const WrapperPesquisa = styled.div`
   border-radius: 22px;
   background: #ffffff;
   color: #5f6661;
+
+  @media (max-width: 720px) {
+    width: min(240px, calc(100vw - 32px));
+  }
 `
 
 export const IconeLupa = styled.span`

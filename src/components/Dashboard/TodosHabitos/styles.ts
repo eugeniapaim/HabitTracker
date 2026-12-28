@@ -193,6 +193,10 @@ export const HabitControls = styled.div`
     color: #333;
     font-size: 10px;
   }
+
+  @media (max-width: 380px) {
+    flex-direction: column;
+  }
 `
 
 export const EmptyState = styled.p`
@@ -261,6 +265,14 @@ export const ConfirmActions = styled.div`
     color: #171a17;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  @media (max-width: 380px) {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
   }
 `
 
