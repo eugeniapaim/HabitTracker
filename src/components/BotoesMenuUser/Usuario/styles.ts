@@ -31,7 +31,7 @@ export const Panel = styled.div`
   z-index: 30;
   top: 58px;
   right: 0;
-  width: 280px;
+  width: min(280px, calc(100vw - 32px));
   border: 1px solid #ebe8f4;
   border-radius: 16px;
   background: #ffffff;

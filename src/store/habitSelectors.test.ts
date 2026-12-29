@@ -6,7 +6,8 @@ import { writePersistedState } from './persistence'
 import {
   setHabitFilter,
   setHabitSort,
-  setSearchQuery
+  setSearchQuery,
+  setWeekdayFilter
 } from './slices/filtersSlice'
 import { addHabit, deleteHabit } from './slices/habitsSlice'
 
@@ -80,6 +81,17 @@ describe('habit selectors', () => {
 
     appStore.dispatch(setHabitFilter('archived'))
     expect(getVisibleIds(appStore)).toEqual(['archived'])
+  })
+
+  it('shows all active habits and combines status with weekday filters', () => {
+    const appStore = createStore()
+
+    appStore.dispatch(setHabitFilter('all'))
+    appStore.dispatch(setWeekdayFilter('monday'))
+    expect(getVisibleIds(appStore)).toEqual(['reading', 'running'])
+
+    appStore.dispatch(setWeekdayFilter('tuesday'))
+    expect(getVisibleIds(appStore)).toEqual(['gym'])
   })
 
   it('combines case-insensitive search with the selected filter', () => {

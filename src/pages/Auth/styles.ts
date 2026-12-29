@@ -2,6 +2,7 @@ import styled from 'styled-components'
 
 export const Page = styled.main`
   min-height: 100vh;
+  width: 100%;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -16,6 +17,7 @@ export const Card = styled.section`
   box-shadow: 0 18px 48px rgba(31, 30, 38, 0.12);
 
   @media (max-width: 720px) {
+    min-width: 0;
     padding: 24px 20px;
   }
 `

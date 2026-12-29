@@ -13,6 +13,7 @@ export const Dashboard = styled.section`
 export const TopCards = styled.div`
   display: grid;
   grid-template-columns: 1.25fr 1fr;
+  min-width: 0;
   gap: 12px;
   align-items: stretch;
 
@@ -40,6 +41,7 @@ export const LeftCards = styled.div`
 export const MetricsCards = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
   gap: 12px;
   align-items: stretch;
 

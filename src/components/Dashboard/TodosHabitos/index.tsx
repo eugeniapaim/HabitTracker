@@ -50,9 +50,15 @@ const getSchedule = (daysOfWeek: Weekday[]) =>
 
 interface TodosHabitosProps {
   selectedDate?: CompletionDate | null
+  hideHeading?: boolean
+  hideControls?: boolean
 }
 
-const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
+const TodosHabitos = ({
+  selectedDate,
+  hideHeading = false,
+  hideControls = false
+}: TodosHabitosProps) => {
   const dispatch = useAppDispatch()
   const habits = useAppSelector((state) => state.habits)
   const completions = useAppSelector((state) => state.completions)
@@ -63,6 +69,9 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
     (state) => state.filters.habitSort ?? 'createdAt'
   )
   const searchQuery = useAppSelector((state) => state.filters.searchQuery ?? '')
+  const weekdayFilter = useAppSelector(
+    (state) => state.filters.weekdayFilter ?? 'all'
+  )
   const todayKey = getLocalDateKey()
   const viewedDate = selectedDate ?? todayKey
   const isPastDate = viewedDate < todayKey
@@ -90,7 +99,7 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [habitFilter, habitSort, searchQuery, viewedDate])
+  }, [habitFilter, habitSort, searchQuery, weekdayFilter, viewedDate])
 
   useEffect(() => {
     const addedHabit = habits.find(
@@ -147,25 +156,27 @@ const TodosHabitos = ({ selectedDate }: TodosHabitosProps) => {
 
   return (
     <S.HabitsCard>
-      <S.CardHeading>
-        <div>
-          <h2>
-            {isHistoricalDate
-              ? 'Todos os hábitos'
-              : habitFilter === 'archived'
-              ? 'Hábitos arquivados'
-              : 'Todos os hábitos'}
-          </h2>
-          <span>
-            {isHistoricalDate
-              ? `Hábitos de ${dateLabel}`
-              : habitFilter === 'archived'
-              ? 'Hábitos guardados podem ser reativados'
-              : 'Seus hábitos ativos'}
-          </span>
-        </div>
-      </S.CardHeading>
-      {!isHistoricalDate && (
+      {!hideHeading && (
+        <S.CardHeading>
+          <div>
+            <h2>
+              {isHistoricalDate
+                ? 'Todos os hábitos'
+                : habitFilter === 'archived'
+                ? 'Hábitos arquivados'
+                : 'Todos os hábitos'}
+            </h2>
+            <span>
+              {isHistoricalDate
+                ? `Hábitos de ${dateLabel}`
+                : habitFilter === 'archived'
+                ? 'Hábitos guardados podem ser reativados'
+                : 'Seus hábitos ativos'}
+            </span>
+          </div>
+        </S.CardHeading>
+      )}
+      {!isHistoricalDate && !hideControls && (
         <S.HabitControls>
           <label>
             <select

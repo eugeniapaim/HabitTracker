@@ -1,13 +1,14 @@
 /* eslint-disable react/jsx-no-undef */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BarraLateral from './container/BarraLateral'
 import { Container, GlobalStyle } from './styles'
 import { NavBar } from './container/MenuSup'
 import Dashboard from './pages/Dashboard'
+import Habitos from './pages/Habitos'
 import AuthPage from './pages/Auth'
 import { useAppDispatch, useAppSelector } from './store/hooks'
 import { initializeAuth, setSession } from './store/slices/authSlice'
-import { supabase } from './lib/supabase'
+import { supabase, supabaseConfigError } from './lib/supabase'
 import { setUserName } from './store/slices/profileSlice'
 import styled from 'styled-components'
 import { clearSupabaseData, loadSupabaseData } from './store/supabaseDataSlice'
@@ -85,6 +86,26 @@ const WriteError = styled.div`
   }
 `
 
+const ConfigError = styled.main`
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #dfe3df;
+
+  section {
+    width: min(520px, 100%);
+    border-radius: 18px;
+    background: #ffffff;
+    padding: 24px;
+  }
+
+  p {
+    margin-top: 10px;
+    color: #9e3527;
+  }
+`
+
 const MigrationOverlay = styled.div`
   position: fixed;
   z-index: 120;
@@ -126,6 +147,9 @@ const MigrationActions = styled.div`
 
 function App() {
   const dispatch = useAppDispatch()
+  const [activePage, setActivePage] = useState<'dashboard' | 'habitos'>(
+    'dashboard'
+  )
   const auth = useAppSelector((state) => state.auth)
   const authData = useAppSelector((state) => state.supabaseData)
   const writeError = useAppSelector((state) => state.writes.error)
@@ -133,6 +157,7 @@ function App() {
   const authLoadGate = useRef(createAuthLoadGate())
 
   useEffect(() => {
+    if (supabaseConfigError) return
     dispatch(initializeAuth())
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       dispatch(setSession(session))
@@ -147,6 +172,7 @@ function App() {
   }, [dispatch])
 
   useEffect(() => {
+    if (supabaseConfigError) return
     if (auth.loading) return
     const currentUser = auth.user
     if (!currentUser) {
@@ -173,6 +199,20 @@ function App() {
       })
     })
   }, [auth.loading, auth.user, dispatch])
+
+  if (supabaseConfigError) {
+    return (
+      <>
+        <GlobalStyle />
+        <ConfigError>
+          <section role="alert">
+            <h1>Configuracao incompleta</h1>
+            <p>{supabaseConfigError}</p>
+          </section>
+        </ConfigError>
+      </>
+    )
+  }
 
   if (auth.loading) {
     return (
@@ -234,10 +274,10 @@ function App() {
       <div className="App">
         <GlobalStyle />
         <Container>
-          <BarraLateral></BarraLateral>
+          <BarraLateral activePage={activePage} onNavigate={setActivePage} />
           <main>
             <NavBar></NavBar>
-            <Dashboard />
+            {activePage === 'habitos' ? <Habitos /> : <Dashboard />}
           </main>
         </Container>
       </div>

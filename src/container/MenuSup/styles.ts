@@ -9,6 +9,7 @@ export const NavBarSup = styled.div`
   margin-bottom: 16px;
 
   @media (max-width: 720px) {
+    min-width: 0;
     height: 48px;
     margin-bottom: 10px;
   }

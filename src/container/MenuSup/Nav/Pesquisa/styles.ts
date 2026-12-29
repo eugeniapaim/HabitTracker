@@ -12,7 +12,7 @@ export const WrapperPesquisa = styled.div`
   color: #5f6661;
 
   @media (max-width: 720px) {
-    width: min(240px, calc(100vw - 32px));
+    width: min(240px, calc(100vw - 112px));
   }
 `
 
