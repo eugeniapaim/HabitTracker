@@ -15,7 +15,7 @@ const navigationItems = [
   { id: 'sair', label: 'Sair', icon: <I.Sair /> }
 ]
 
-type Page = 'dashboard' | 'habitos' | 'calendario'
+type Page = 'dashboard' | 'habitos' | 'calendario' | 'estatisticas'
 
 interface BarraLateralProps {
   activePage: Page
@@ -59,6 +59,7 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
     if (id === 'visao-geral') onNavigate('dashboard')
     if (id === 'tarefas') onNavigate('habitos')
     if (id === 'calendario') onNavigate('calendario')
+    if (id === 'estatisticas') onNavigate('estatisticas')
   }
 
   return (
@@ -91,12 +92,15 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                   aria-label={item.label}
                   $active={
                     (item.id === 'tarefas' && activePage === 'habitos') ||
-                    (item.id === 'calendario' && activePage === 'calendario')
+                    (item.id === 'calendario' && activePage === 'calendario') ||
+                    (item.id === 'estatisticas' &&
+                      activePage === 'estatisticas')
                   }
                   onClick={() => {
                     if (item.id === 'visao-geral') onNavigate('dashboard')
                     if (item.id === 'tarefas') onNavigate('habitos')
                     if (item.id === 'calendario') onNavigate('calendario')
+                    if (item.id === 'estatisticas') onNavigate('estatisticas')
                   }}
                 >
                   {item.icon}
@@ -140,7 +144,9 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                   role="menuitem"
                   $active={
                     (item.id === 'tarefas' && activePage === 'habitos') ||
-                    (item.id === 'calendario' && activePage === 'calendario')
+                    (item.id === 'calendario' && activePage === 'calendario') ||
+                    (item.id === 'estatisticas' &&
+                      activePage === 'estatisticas')
                   }
                   onClick={() => {
                     selectMobileItem(item.id)
