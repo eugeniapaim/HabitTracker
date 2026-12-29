@@ -2,13 +2,17 @@ import { useState } from 'react'
 import HabitForm from '../../HabitForm'
 import { NovoHabitoButton } from './styles'
 
-const NovoHabito = () => {
+interface NovoHabitoProps {
+  label?: string
+}
+
+const NovoHabito = ({ label = 'Novo hábito' }: NovoHabitoProps) => {
   const [isFormOpen, setIsFormOpen] = useState(false)
 
   return (
     <>
       <NovoHabitoButton type="button" onClick={() => setIsFormOpen(true)}>
-        Novo hábito
+        {label}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="22"

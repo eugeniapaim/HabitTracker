@@ -8,8 +8,10 @@ export const GlobalStyle = createGlobalStyle`
     font-family: 'Manrope', sans-serif;
     font-weight: 600;
   }
-  html, body, #root { min-height: 100%; }
-  body { background: #dfe3df; }
+  html, body, #root { min-height: 100%; max-width: 100%; }
+  html, body, #root, .App { overflow-x: hidden; }
+  body { background: #dfe3df; width: 100%; }
+  img, svg, canvas, video { max-width: 100%; }
 `
 export const Container = styled.div`
   background: #f1f3f1;
@@ -25,6 +27,7 @@ export const Container = styled.div`
 
   main {
     min-width: 0;
+    width: 100%;
   }
 
   @media (max-width: 980px) {

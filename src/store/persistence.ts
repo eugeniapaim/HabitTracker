@@ -66,12 +66,22 @@ const parseFilters = (
 ): Partial<FiltersState> => {
   const filters: Partial<FiltersState> = {}
   const habitFilters: HabitFilter[] = [
+    'all',
     'active',
     'completed-today',
     'pending-today',
     'archived'
   ]
   const habitSorts: HabitSort[] = ['name', 'createdAt', 'streak']
+  const weekdays = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday'
+  ]
 
   if (typeof value.searchQuery === 'string') {
     filters.searchQuery = value.searchQuery
@@ -87,6 +97,13 @@ const parseFilters = (
     habitSorts.includes(value.habitSort as HabitSort)
   ) {
     filters.habitSort = value.habitSort as HabitSort
+  }
+  if (
+    value.weekdayFilter === 'all' ||
+    (typeof value.weekdayFilter === 'string' &&
+      weekdays.includes(value.weekdayFilter))
+  ) {
+    filters.weekdayFilter = value.weekdayFilter as FiltersState['weekdayFilter']
   }
   return filters
 }

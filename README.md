@@ -58,7 +58,7 @@ O projeto usa Create React App, portanto as variaveis publicas com prefixo
 `REACT_APP_` ficam em `.env.local`:
 
 ```text
-REACT_APP_SUPABASE_URL=https://seu-projeto.supabase.co
+REACT_APP_SUPABASE_URL=https://berepfsmdfmzrvhadiol.supabase.co
 REACT_APP_SUPABASE_ANON_KEY=sb_publishable_sua_chave_publica
 ```
 

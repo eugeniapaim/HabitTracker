@@ -184,6 +184,7 @@ export const loadSupabaseData = createAsyncThunk(
       if (prefsError) throw prefsError
 
       const habitFilters: HabitFilter[] = [
+        'all',
         'active',
         'completed-today',
         'pending-today',
@@ -210,7 +211,8 @@ export const loadSupabaseData = createAsyncThunk(
             : 'active',
           habitSort: habitSorts.includes(preferenceSort)
             ? preferenceSort
-            : 'createdAt'
+            : 'createdAt',
+          weekdayFilter: 'all'
         })
       )
       return null

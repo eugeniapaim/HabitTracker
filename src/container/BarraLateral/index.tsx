@@ -15,9 +15,15 @@ const navigationItems = [
   { id: 'sair', label: 'Sair', icon: <I.Sair /> }
 ]
 
-const BarraLateral = () => {
+type Page = 'dashboard' | 'habitos'
+
+interface BarraLateralProps {
+  activePage: Page
+  onNavigate: (page: Page) => void
+}
+
+const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
   const dispatch = useAppDispatch()
-  const [activeItem, setActiveItem] = useState('tarefas')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const mobileMenuRef = useRef<HTMLDivElement>(null)
@@ -49,14 +55,19 @@ const BarraLateral = () => {
   }, [isMobileMenuOpen])
 
   const selectMobileItem = (id: string) => {
-    setActiveItem(id)
     setIsMobileMenuOpen(false)
+    if (id === 'visao-geral') onNavigate('dashboard')
+    if (id === 'tarefas') onNavigate('habitos')
   }
 
   return (
     <>
       <S.BarraLateral>
-        <S.LogoButton type="button" aria-label="Página inicial">
+        <S.LogoButton
+          type="button"
+          aria-label="Página inicial"
+          onClick={() => onNavigate('dashboard')}
+        >
           <S.Logo viewBox="0 0 44 44" aria-hidden="true">
             <rect width="44" height="44" rx="22" fill="#111111" />
             <path
@@ -77,10 +88,10 @@ const BarraLateral = () => {
                   key={item.id}
                   type="button"
                   aria-label={item.label}
-                  $active={activeItem === item.id}
+                  $active={item.id === 'tarefas' && activePage === 'habitos'}
                   onClick={() => {
-                    setActiveItem(item.id)
-                    if (item.id === 'sair') dispatch(signOut())
+                    if (item.id === 'visao-geral') onNavigate('dashboard')
+                    if (item.id === 'tarefas') onNavigate('habitos')
                   }}
                 >
                   {item.icon}
@@ -96,9 +107,8 @@ const BarraLateral = () => {
                   key={item.id}
                   type="button"
                   aria-label={item.label}
-                  $active={activeItem === item.id}
+                  $active={false}
                   onClick={() => {
-                    setActiveItem(item.id)
                     if (item.id === 'sair') dispatch(signOut())
                   }}
                 >
@@ -123,7 +133,7 @@ const BarraLateral = () => {
                   key={item.id}
                   type="button"
                   role="menuitem"
-                  $active={activeItem === item.id}
+                  $active={item.id === 'tarefas' && activePage === 'habitos'}
                   onClick={() => {
                     selectMobileItem(item.id)
                     if (item.id === 'sair') dispatch(signOut())

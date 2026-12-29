@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom'
 
 jest.mock('./lib/supabase', () => ({
+  supabaseConfigError: null,
   supabase: {
     auth: {
       getSession: jest.fn(),

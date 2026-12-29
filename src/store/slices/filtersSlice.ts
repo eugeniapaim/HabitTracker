@@ -1,23 +1,28 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { Weekday } from '../../models/Weekday'
 
 export type HabitFilter =
+  | 'all'
   | 'active'
   | 'completed-today'
   | 'pending-today'
   | 'archived'
 
 export type HabitSort = 'name' | 'createdAt' | 'streak'
+export type WeekdayFilter = Weekday | 'all'
 
 export interface FiltersState {
   searchQuery?: string
   habitFilter?: HabitFilter
   habitSort?: HabitSort
+  weekdayFilter?: WeekdayFilter
 }
 
 const initialState: FiltersState = {
   searchQuery: '',
   habitFilter: 'active',
-  habitSort: 'createdAt'
+  habitSort: 'createdAt',
+  weekdayFilter: 'all'
 }
 
 const filtersSlice = createSlice({
@@ -29,7 +34,8 @@ const filtersSlice = createSlice({
     clearFilters: () => ({
       searchQuery: '',
       habitFilter: 'active',
-      habitSort: 'createdAt'
+      habitSort: 'createdAt',
+      weekdayFilter: 'all'
     }),
     setSearchQuery: (state, action: PayloadAction<string>) => {
       state.searchQuery = action.payload
@@ -39,6 +45,9 @@ const filtersSlice = createSlice({
     },
     setHabitSort: (state, action: PayloadAction<HabitSort>) => {
       state.habitSort = action.payload
+    },
+    setWeekdayFilter: (state, action: PayloadAction<WeekdayFilter>) => {
+      state.weekdayFilter = action.payload
     }
   }
 })
@@ -48,7 +57,8 @@ export const {
   clearFilters,
   setSearchQuery,
   setHabitFilter,
-  setHabitSort
+  setHabitSort,
+  setWeekdayFilter
 } = filtersSlice.actions
 
 export default filtersSlice.reducer

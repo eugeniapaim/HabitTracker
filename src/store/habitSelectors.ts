@@ -3,7 +3,7 @@ import { Habit } from '../models/Habit'
 import { CompletionDate } from '../models/HabitCompletion'
 import { RootState } from './index'
 import { getHabitsScheduledForDate } from './dashboardMetrics'
-import { HabitFilter, HabitSort } from './slices/filtersSlice'
+import { HabitFilter, HabitSort, WeekdayFilter } from './slices/filtersSlice'
 import { calculateCurrentStreak, parseDateKey } from './streaks'
 import { Weekday } from '../models/Weekday'
 
@@ -15,6 +15,9 @@ const getSort = (state: RootState): HabitSort =>
 
 const getSearchQuery = (state: RootState) =>
   (state.filters.searchQuery ?? '').trim().toLocaleLowerCase('pt-BR')
+
+const getWeekdayFilter = (state: RootState): WeekdayFilter =>
+  state.filters.weekdayFilter ?? 'all'
 
 const compareBySort = (
   left: Habit,
@@ -44,6 +47,7 @@ export const selectVisibleHabits = createSelector(
     getFilter,
     getSort,
     getSearchQuery,
+    getWeekdayFilter,
     (_state: RootState, date: CompletionDate) => date,
     (_state: RootState, _date: CompletionDate, isHistoricalDate: boolean) =>
       isHistoricalDate
@@ -54,6 +58,7 @@ export const selectVisibleHabits = createSelector(
     habitFilter,
     habitSort,
     searchQuery,
+    weekdayFilter,
     date,
     isHistoricalDate
   ) => {
@@ -89,6 +94,8 @@ export const selectVisibleHabits = createSelector(
       )
       filteredHabits = habits.filter((habit) => {
         switch (habitFilter) {
+          case 'all':
+            return habit.status === 'active'
           case 'completed-today':
             return (
               habit.status === 'active' &&
@@ -109,11 +116,15 @@ export const selectVisibleHabits = createSelector(
       })
     }
 
-    const matchingHabits = searchQuery
-      ? filteredHabits.filter(({ name }) =>
-          name.toLocaleLowerCase('pt-BR').includes(searchQuery)
-        )
-      : filteredHabits
+    const matchingHabits = filteredHabits.filter((habit) => {
+      const matchesSearch =
+        !searchQuery ||
+        habit.name.toLocaleLowerCase('pt-BR').includes(searchQuery)
+      const matchesWeekday =
+        weekdayFilter === 'all' || habit.daysOfWeek.includes(weekdayFilter)
+
+      return matchesSearch && matchesWeekday
+    })
 
     return matchingHabits
       .map((habit, index) => ({ habit, index }))

@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase'
 import { createAppStore } from './index'
 import {
   createHabitSupabase,
+  savePreferencesSupabase,
   toggleCompletionSupabase
 } from './supabaseWritesSlice'
 import { setSession } from './slices/authSlice'
@@ -10,6 +11,49 @@ describe('Supabase write operations', () => {
   beforeEach(() => {
     window.localStorage.clear()
     jest.clearAllMocks()
+  })
+
+  it('maps the UI-only all filter to a supported preference value', async () => {
+    const appStore = createAppStore()
+    appStore.dispatch(
+      setSession({
+        access_token: 'token',
+        refresh_token: 'refresh',
+        expires_in: 3600,
+        token_type: 'bearer',
+        user: {
+          id: 'user-1',
+          email: 'maria@example.com',
+          user_metadata: { name: 'Maria' },
+          app_metadata: {},
+          aud: 'authenticated',
+          created_at: '2025-01-01T00:00:00.000Z'
+        }
+      })
+    )
+
+    const upsertedPreferences: any[] = []
+    const query: any = {
+      upsert: jest.fn((value: unknown) => {
+        upsertedPreferences.push(value)
+        return query
+      }),
+      then: (resolve: (value: unknown) => unknown) =>
+        Promise.resolve({ data: null, error: null }).then(resolve)
+    }
+    ;(supabase.from as jest.Mock).mockImplementation(() => query)
+
+    await appStore.dispatch(
+      savePreferencesSupabase({
+        searchQuery: '',
+        habitFilter: 'all',
+        habitSort: 'createdAt'
+      })
+    )
+
+    expect(upsertedPreferences[0]).toMatchObject({
+      habit_filter: 'active'
+    })
   })
 
   it('creates a habit with user_id and local completion date', async () => {
