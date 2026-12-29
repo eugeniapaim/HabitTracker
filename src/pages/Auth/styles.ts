@@ -26,16 +26,12 @@ export const Brand = styled.div`
   gap: 10px;
   font-size: 16px;
   font-weight: 800;
+`
 
-  span {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #111111;
-    color: #ffffff;
-  }
+export const Logo = styled.svg`
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
 `
 
 export const Heading = styled.div`

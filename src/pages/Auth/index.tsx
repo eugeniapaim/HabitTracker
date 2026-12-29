@@ -31,7 +31,16 @@ const AuthPage = () => {
     <S.Page>
       <S.Card>
         <S.Brand aria-label="Habit Tracker">
-          <span>✓</span>
+          <S.Logo viewBox="0 0 44 44" aria-hidden="true">
+            <rect width="44" height="44" rx="22" fill="#111111" />
+            <path
+              d="M0.975266 12.3503L5.03777 0.975266M5.85027 12.3503L9.91277 0.975266M10.7253 12.3503L14.7878 0.975266"
+              stroke="white"
+              strokeWidth="1.95"
+              strokeLinecap="round"
+              transform="translate(14.1 15.8)"
+            />
+          </S.Logo>
           Habit Tracker
         </S.Brand>
         <S.Heading>
