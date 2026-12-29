@@ -15,7 +15,7 @@ const navigationItems = [
   { id: 'sair', label: 'Sair', icon: <I.Sair /> }
 ]
 
-type Page = 'dashboard' | 'habitos' | 'calendario'
+type Page = 'dashboard' | 'habitos' | 'calendario' | 'conclusoes'
 
 interface BarraLateralProps {
   activePage: Page
@@ -59,6 +59,7 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
     if (id === 'visao-geral') onNavigate('dashboard')
     if (id === 'tarefas') onNavigate('habitos')
     if (id === 'calendario') onNavigate('calendario')
+    if (id === 'estatisticas') onNavigate('conclusoes')
   }
 
   return (
@@ -91,12 +92,14 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                   aria-label={item.label}
                   $active={
                     (item.id === 'tarefas' && activePage === 'habitos') ||
-                    (item.id === 'calendario' && activePage === 'calendario')
+                    (item.id === 'calendario' && activePage === 'calendario') ||
+                    (item.id === 'estatisticas' && activePage === 'conclusoes')
                   }
                   onClick={() => {
                     if (item.id === 'visao-geral') onNavigate('dashboard')
                     if (item.id === 'tarefas') onNavigate('habitos')
                     if (item.id === 'calendario') onNavigate('calendario')
+                    if (item.id === 'estatisticas') onNavigate('conclusoes')
                   }}
                 >
                   {item.icon}
@@ -140,7 +143,8 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                   role="menuitem"
                   $active={
                     (item.id === 'tarefas' && activePage === 'habitos') ||
-                    (item.id === 'calendario' && activePage === 'calendario')
+                    (item.id === 'calendario' && activePage === 'calendario') ||
+                    (item.id === 'estatisticas' && activePage === 'conclusoes')
                   }
                   onClick={() => {
                     selectMobileItem(item.id)
