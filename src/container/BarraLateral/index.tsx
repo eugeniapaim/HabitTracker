@@ -15,7 +15,7 @@ const navigationItems = [
   { id: 'sair', label: 'Sair', icon: <I.Sair /> }
 ]
 
-type Page = 'dashboard' | 'habitos'
+type Page = 'dashboard' | 'habitos' | 'calendario'
 
 interface BarraLateralProps {
   activePage: Page
@@ -58,6 +58,7 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
     setIsMobileMenuOpen(false)
     if (id === 'visao-geral') onNavigate('dashboard')
     if (id === 'tarefas') onNavigate('habitos')
+    if (id === 'calendario') onNavigate('calendario')
   }
 
   return (
@@ -88,10 +89,14 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                   key={item.id}
                   type="button"
                   aria-label={item.label}
-                  $active={item.id === 'tarefas' && activePage === 'habitos'}
+                  $active={
+                    (item.id === 'tarefas' && activePage === 'habitos') ||
+                    (item.id === 'calendario' && activePage === 'calendario')
+                  }
                   onClick={() => {
                     if (item.id === 'visao-geral') onNavigate('dashboard')
                     if (item.id === 'tarefas') onNavigate('habitos')
+                    if (item.id === 'calendario') onNavigate('calendario')
                   }}
                 >
                   {item.icon}
@@ -133,7 +138,10 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                   key={item.id}
                   type="button"
                   role="menuitem"
-                  $active={item.id === 'tarefas' && activePage === 'habitos'}
+                  $active={
+                    (item.id === 'tarefas' && activePage === 'habitos') ||
+                    (item.id === 'calendario' && activePage === 'calendario')
+                  }
                   onClick={() => {
                     selectMobileItem(item.id)
                     if (item.id === 'sair') dispatch(signOut())

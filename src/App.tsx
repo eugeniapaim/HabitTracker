@@ -5,6 +5,7 @@ import { Container, GlobalStyle } from './styles'
 import { NavBar } from './container/MenuSup'
 import Dashboard from './pages/Dashboard'
 import Habitos from './pages/Habitos'
+import CalendarioPage from './pages/Calendario'
 import AuthPage from './pages/Auth'
 import { useAppDispatch, useAppSelector } from './store/hooks'
 import { initializeAuth, setSession } from './store/slices/authSlice'
@@ -147,9 +148,9 @@ const MigrationActions = styled.div`
 
 function App() {
   const dispatch = useAppDispatch()
-  const [activePage, setActivePage] = useState<'dashboard' | 'habitos'>(
-    'dashboard'
-  )
+  const [activePage, setActivePage] = useState<
+    'dashboard' | 'habitos' | 'calendario'
+  >('dashboard')
   const auth = useAppSelector((state) => state.auth)
   const authData = useAppSelector((state) => state.supabaseData)
   const writeError = useAppSelector((state) => state.writes.error)
@@ -277,7 +278,13 @@ function App() {
           <BarraLateral activePage={activePage} onNavigate={setActivePage} />
           <main>
             <NavBar></NavBar>
-            {activePage === 'habitos' ? <Habitos /> : <Dashboard />}
+            {activePage === 'habitos' ? (
+              <Habitos />
+            ) : activePage === 'calendario' ? (
+              <CalendarioPage />
+            ) : (
+              <Dashboard />
+            )}
           </main>
         </Container>
       </div>
