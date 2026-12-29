@@ -6,6 +6,7 @@ import { NavBar } from './container/MenuSup'
 import Dashboard from './pages/Dashboard'
 import Habitos from './pages/Habitos'
 import CalendarioPage from './pages/Calendario'
+import Estatisticas from './pages/Estatisticas'
 import AuthPage from './pages/Auth'
 import { useAppDispatch, useAppSelector } from './store/hooks'
 import { initializeAuth, setSession } from './store/slices/authSlice'
@@ -149,7 +150,7 @@ const MigrationActions = styled.div`
 function App() {
   const dispatch = useAppDispatch()
   const [activePage, setActivePage] = useState<
-    'dashboard' | 'habitos' | 'calendario'
+    'dashboard' | 'habitos' | 'calendario' | 'estatisticas'
   >('dashboard')
   const auth = useAppSelector((state) => state.auth)
   const authData = useAppSelector((state) => state.supabaseData)
@@ -282,6 +283,8 @@ function App() {
               <Habitos />
             ) : activePage === 'calendario' ? (
               <CalendarioPage />
+            ) : activePage === 'estatisticas' ? (
+              <Estatisticas />
             ) : (
               <Dashboard />
             )}

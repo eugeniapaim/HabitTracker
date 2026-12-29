@@ -2,7 +2,9 @@ import { Habit } from '../models/Habit'
 import { HabitCompletion } from '../models/HabitCompletion'
 import {
   getDailyCompletionStats,
+  getHabitCompletionStats,
   getMonthCalendarDays,
+  getPeriodCompletionStats,
   getWeeklyCompletionCounts,
   getWeeklyStats
 } from './dashboardMetrics'
@@ -28,6 +30,49 @@ const makeCompletion = (habitId: string, date: string): HabitCompletion => ({
 })
 
 describe('dashboard metrics', () => {
+  it('aggregates equivalent periods and calculates per-habit completion', () => {
+    const habit = makeHabit('daily', [
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday',
+      'sunday'
+    ])
+    const completions = [
+      makeCompletion('daily', '2025-01-06'),
+      makeCompletion('daily', '2025-01-07')
+    ]
+
+    expect(
+      getPeriodCompletionStats(
+        [habit],
+        completions,
+        new Date(2025, 0, 6),
+        new Date(2025, 0, 7)
+      )
+    ).toEqual({
+      completed: 2,
+      opportunities: 2,
+      percentage: 100,
+      averagePerWeek: 7
+    })
+    expect(
+      getHabitCompletionStats(
+        habit,
+        completions,
+        new Date(2025, 0, 6),
+        new Date(2025, 0, 7)
+      )
+    ).toEqual({
+      completed: 2,
+      opportunities: 2,
+      percentage: 100,
+      averagePerWeek: 7
+    })
+  })
+
   it('builds a Sunday-first calendar for the requested month', () => {
     const days = getMonthCalendarDays(2025, 0)
 

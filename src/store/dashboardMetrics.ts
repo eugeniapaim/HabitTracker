@@ -80,6 +80,57 @@ export const getDailyCompletionStats = (
   return makeStats(completed + preCreationCompleted, opportunities)
 }
 
+export interface PeriodCompletionStats {
+  completed: number
+  opportunities: number
+  percentage: number
+  averagePerWeek: number
+}
+
+export const getPeriodCompletionStats = (
+  habits: Habit[],
+  completions: HabitCompletion[],
+  start: Date,
+  end: Date
+): PeriodCompletionStats => {
+  let completed = 0
+  let opportunities = 0
+  let daysWithOpportunities = 0
+  let percentageTotal = 0
+
+  for (let date = start; date <= end; date = addDays(date, 1)) {
+    const stats = getDailyCompletionStats(habits, completions, date)
+    completed += stats.completed
+    opportunities += stats.opportunities
+    if (stats.opportunities > 0) {
+      percentageTotal += stats.percentage
+      daysWithOpportunities += 1
+    }
+  }
+
+  const dayCount = Math.max(
+    Math.round((end.getTime() - start.getTime()) / 86400000) + 1,
+    1
+  )
+
+  return {
+    completed,
+    opportunities,
+    percentage:
+      daysWithOpportunities === 0
+        ? 0
+        : Math.round(percentageTotal / daysWithOpportunities),
+    averagePerWeek: Math.round((completed / dayCount) * 7 * 10) / 10
+  }
+}
+
+export const getHabitCompletionStats = (
+  habit: Habit,
+  completions: HabitCompletion[],
+  start: Date,
+  end: Date
+) => getPeriodCompletionStats([habit], completions, start, end)
+
 const getWeekStats = (
   habits: Habit[],
   completions: HabitCompletion[],
