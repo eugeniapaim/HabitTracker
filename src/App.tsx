@@ -8,6 +8,7 @@ import Habitos from './pages/Habitos'
 import CalendarioPage from './pages/Calendario'
 import Estatisticas from './pages/Estatisticas'
 import Sequencias from './pages/Sequencias'
+import Perfil from './pages/Perfil'
 import AuthPage from './pages/Auth'
 import { useAppDispatch, useAppSelector } from './store/hooks'
 import { initializeAuth, setSession } from './store/slices/authSlice'
@@ -151,7 +152,12 @@ const MigrationActions = styled.div`
 function App() {
   const dispatch = useAppDispatch()
   const [activePage, setActivePage] = useState<
-    'dashboard' | 'habitos' | 'calendario' | 'estatisticas' | 'sequencias'
+    | 'dashboard'
+    | 'habitos'
+    | 'calendario'
+    | 'estatisticas'
+    | 'sequencias'
+    | 'perfil'
   >('dashboard')
   const auth = useAppSelector((state) => state.auth)
   const authData = useAppSelector((state) => state.supabaseData)
@@ -288,6 +294,8 @@ function App() {
               <Estatisticas />
             ) : activePage === 'sequencias' ? (
               <Sequencias />
+            ) : activePage === 'perfil' ? (
+              <Perfil />
             ) : (
               <Dashboard />
             )}
