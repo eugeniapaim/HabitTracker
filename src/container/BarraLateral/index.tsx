@@ -128,8 +128,9 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                   key={item.id}
                   type="button"
                   aria-label={item.label}
-                  $active={false}
+                  $active={item.id === 'perfil' && activePage === 'perfil'}
                   onClick={() => {
+                    if (item.id === 'perfil') onNavigate('perfil')
                     if (item.id === 'sair') dispatch(signOut())
                   }}
                 >
