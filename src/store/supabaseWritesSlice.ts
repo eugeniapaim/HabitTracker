@@ -422,11 +422,13 @@ export const savePreferencesSupabase = createAsyncThunk(
     if (inFlight.has(key)) return rejectWithValue('Operação já em andamento.')
     inFlight.add(key)
     try {
+      const persistableHabitFilter =
+        habitFilter === 'all' ? 'active' : habitFilter
       const { error } = await supabase.from('preference_settings').upsert(
         {
           user_id: userId,
           search_query: searchQuery,
-          habit_filter: habitFilter,
+          habit_filter: persistableHabitFilter,
           habit_sort: habitSort,
           updated_at: now()
         },
