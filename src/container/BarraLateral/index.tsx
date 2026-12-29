@@ -11,7 +11,7 @@ const navigationItems = [
   { id: 'calendario', label: 'Calendário', icon: <I.Calendario /> },
   { id: 'estatisticas', label: 'Estatísticas', icon: <I.Estatisticas /> },
   { id: 'sequencias', label: 'Sequências', icon: <I.Trofeu /> },
-  { id: 'configuracoes', label: 'Configurações', icon: <I.Configuracoes /> },
+  { id: 'perfil', label: 'Meu perfil', icon: <I.Configuracoes /> },
   { id: 'sair', label: 'Sair', icon: <I.Sair /> }
 ]
 
@@ -21,6 +21,7 @@ type Page =
   | 'calendario'
   | 'estatisticas'
   | 'sequencias'
+  | 'perfil'
 
 interface BarraLateralProps {
   activePage: Page
@@ -66,6 +67,7 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
     if (id === 'calendario') onNavigate('calendario')
     if (id === 'estatisticas') onNavigate('estatisticas')
     if (id === 'sequencias') onNavigate('sequencias')
+    if (id === 'perfil') onNavigate('perfil')
   }
 
   return (
@@ -101,7 +103,8 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                     (item.id === 'calendario' && activePage === 'calendario') ||
                     (item.id === 'estatisticas' &&
                       activePage === 'estatisticas') ||
-                    (item.id === 'sequencias' && activePage === 'sequencias')
+                    (item.id === 'sequencias' && activePage === 'sequencias') ||
+                    (item.id === 'perfil' && activePage === 'perfil')
                   }
                   onClick={() => {
                     if (item.id === 'visao-geral') onNavigate('dashboard')
@@ -109,6 +112,7 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                     if (item.id === 'calendario') onNavigate('calendario')
                     if (item.id === 'estatisticas') onNavigate('estatisticas')
                     if (item.id === 'sequencias') onNavigate('sequencias')
+                    if (item.id === 'perfil') onNavigate('perfil')
                   }}
                 >
                   {item.icon}
@@ -155,7 +159,8 @@ const BarraLateral = ({ activePage, onNavigate }: BarraLateralProps) => {
                     (item.id === 'calendario' && activePage === 'calendario') ||
                     (item.id === 'estatisticas' &&
                       activePage === 'estatisticas') ||
-                    (item.id === 'sequencias' && activePage === 'sequencias')
+                    (item.id === 'sequencias' && activePage === 'sequencias') ||
+                    (item.id === 'perfil' && activePage === 'perfil')
                   }
                   onClick={() => {
                     selectMobileItem(item.id)
